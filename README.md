@@ -64,6 +64,7 @@ The game runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/
 
 ## Documentation
 
+- [CHANGELOG.md](CHANGELOG.md): what changed in each version
 - [DATA.md](DATA.md): what the game stores about its players, and for how long
 - [BRAND.md](BRAND.md): mark, colors, type and layout
 
