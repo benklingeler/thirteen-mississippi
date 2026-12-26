@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0 (2026-12-26)
+
+### New
+
+- **client:** Use duotone icons from Solar
+- **client:** Enlarge the numbers on the table
+- **client:** Turn one page into the next
+- **client:** Bring the table to life
+
+### Fixed
+
+- **client:** Keep reactions on a phone screen
+- **client:** Show notices with less motion
+
 ## 1.0.0 (2026-12-26)
 
 ### New
