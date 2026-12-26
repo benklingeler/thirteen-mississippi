@@ -354,4 +354,15 @@ a {
   .spinner {
     animation: none;
   }
+
+  .toast {
+    /* biome-ignore lint/complexity/noImportantStyles: a notice needs its time to be read */
+    animation: vanish 3s step-end both !important;
+  }
+}
+
+@keyframes vanish {
+  to {
+    opacity: 0;
+  }
 }
