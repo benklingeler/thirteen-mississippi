@@ -7,6 +7,9 @@
   "repository": "github:benklingeler/thirteen-mississippi",
   "type": "module",
   "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=22.19"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -16,8 +19,10 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "vitest run",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
-    "deploy": "vite build && cf deploy --prebuilt"
+    "check:docs": "node scripts/check-docs.mjs",
+    "check": "pnpm lint && pnpm check:docs && pnpm typecheck && pnpm test && pnpm build",
+    "deploy": "vite build && cf deploy --prebuilt",
+    "release": "scripts/prepare-release.sh"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
@@ -42,6 +47,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "cf": "^1.4.0",
+    "git-cliff": "^2.14.2",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
