@@ -53,6 +53,7 @@ export function Lobby({ table, receivedAt, send }: LobbyProps) {
             <Seat
               // biome-ignore lint/suspicious/noArrayIndexKey: a seat is its number
               key={index}
+              index={index}
               seat={seat}
               isYou={index === you}
               isHost={index === host}
@@ -156,7 +157,9 @@ function Invite({ code }: { code: string }) {
       </h1>
       <div className="invite-actions">
         <button type="button" className="button" onClick={copy}>
-          <Icon name={isCopied ? "check" : "copy"} />
+          <span key={String(isCopied)} className="icon-change">
+            <Icon name={isCopied ? "check" : "copy"} />
+          </span>
           {isCopied ? t.lobby.copied : t.lobby.copy}
         </button>
         {"share" in navigator && (
@@ -180,13 +183,14 @@ function Invite({ code }: { code: string }) {
 }
 
 interface SeatProps {
+  index: number;
   seat: SeatView;
   isYou: boolean;
   isHost: boolean;
   onRemove: (() => void) | null;
 }
 
-function Seat({ seat, isYou, isHost, onRemove }: SeatProps) {
+function Seat({ index, seat, isYou, isHost, onRemove }: SeatProps) {
   const t = useTexts();
   const notes = [
     isYou && t.lobby.noteYou,
@@ -196,7 +200,7 @@ function Seat({ seat, isYou, isHost, onRemove }: SeatProps) {
   ].filter(Boolean);
   return (
     <li className="seat">
-      <Avatar name={seat.avatar} />
+      <Avatar name={seat.avatar} seat={isYou ? "me" : index} />
       <span className="seat-name">
         <strong title={seat.name}>{seat.name}</strong>
         {notes.length > 0 && <small>{notes.join(", ")}</small>}

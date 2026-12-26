@@ -1,4 +1,5 @@
 import { useTexts } from "../i18n/index.ts";
+import { morph } from "../state/motion.ts";
 import { type Language, type Preferences, preferences, stats } from "../state/store.ts";
 import { Choice, Switch } from "./controls.tsx";
 import { Dialog } from "./dialog.tsx";
@@ -23,13 +24,13 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         label={t.settings.language}
         options={LANGUAGE_NAMES}
         value={language}
-        onChange={(value) => preferences.set({ language: value })}
+        onChange={(value) => morph(() => preferences.set({ language: value }))}
       />
       <Choice
         label={t.settings.colours}
         options={THEMES.map((value) => ({ value, label: t.settings.themes[value] }))}
         value={theme}
-        onChange={(value) => preferences.set({ theme: value })}
+        onChange={(value) => morph(() => preferences.set({ theme: value }))}
       />
       <Switch
         label={t.settings.sound}

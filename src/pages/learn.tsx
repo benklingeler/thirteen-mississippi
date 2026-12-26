@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
-import { applyMove, type GameState, type Move } from "../../shared/engine.ts";
+import { applyMove, type GameEvent, type GameState, type Move } from "../../shared/engine.ts";
 import { viewFor } from "../../shared/view.ts";
 import { Icon } from "../art/icon.tsx";
 import { GameTable } from "../game/game-table.tsx";
 import type { SeatInfo } from "../game/opponent.tsx";
 import { useTexts } from "../i18n/index.ts";
 import { ApiError, type ApiProblem } from "../state/api.ts";
+import { morph } from "../state/motion.ts";
 import { go } from "../state/router.ts";
 import { FIRST_TRAINING, playSolo } from "../state/solo.ts";
 import { playSound } from "../state/sound.ts";
 import { preferences } from "../state/store.ts";
 import type { TableEvent } from "../state/use-table.ts";
+import { CardRain } from "../ui/card-rain.tsx";
+import { Letters } from "../ui/letters.tsx";
 import { TopBar } from "../ui/top-bar.tsx";
 import { isHintedMove, LESSON_HINTS, LESSON_START, rivalMoves } from "./lesson-script.ts";
 
@@ -23,7 +26,20 @@ interface Lesson {
   isNudged: boolean;
 }
 
-const START: Lesson = { state: LESSON_START, events: [], step: 0, isNudged: false };
+const DEAL: GameEvent[] = [
+  { type: "deal", dealer: LESSON_START.dealer },
+  ...LESSON_START.players.map(({ hand }, player) => ({
+    type: "draw" as const,
+    player,
+    count: hand.length,
+  })),
+];
+const START: Lesson = {
+  state: LESSON_START,
+  events: DEAL.map((event, index) => ({ id: index + 1, event })),
+  step: 0,
+  isNudged: false,
+};
 
 function withMove(lesson: Lesson, move: Move): Lesson {
   const { state, events } = applyMove(lesson.state, move, Math.random);
@@ -36,6 +52,7 @@ export function LearnPage() {
   const t = useTexts();
   const { profile } = preferences.use();
   const [lesson, setLesson] = useState(START);
+  const [round, setRound] = useState(0);
   const [problem, setProblem] = useState<ApiProblem | null>(null);
   const { state, events, step, isNudged } = lesson;
   const isRivalTurn = state.turn === 1 && !state.result;
@@ -81,6 +98,12 @@ export function LearnPage() {
     }
   };
 
+  const restart = () =>
+    morph(() => {
+      setLesson(START);
+      setRound((before) => before + 1);
+    });
+
   const count = LESSON_HINTS.length;
   return (
     <div className="table-page is-playing">
@@ -104,6 +127,7 @@ export function LearnPage() {
         )}
       </TopBar>
       <GameTable
+        key={round}
         view={viewFor(state, 0)}
         seats={seats}
         events={events}
@@ -114,9 +138,12 @@ export function LearnPage() {
         message={isRivalTurn ? undefined : isNudged ? t.learn.nudge : t.learn.steps[step]}
         onMove={move}
       />
+      {isDone && <CardRain />}
       {isDone && (
         <section className="result" aria-label={t.result.label} role="status">
-          <h2>{t.learn.doneTitle}</h2>
+          <h2>
+            <Letters text={t.learn.doneTitle} />
+          </h2>
           <p>{t.learn.doneText}</p>
           {problem && <p className="form-error">{t.errors[problem]}</p>}
           <div className="result-actions">
@@ -130,11 +157,7 @@ export function LearnPage() {
             >
               {t.learn.rules}
             </button>
-            <button
-              type="button"
-              className="button button-large button-quiet"
-              onClick={() => setLesson(START)}
-            >
+            <button type="button" className="button button-large button-quiet" onClick={restart}>
               {t.learn.again}
             </button>
           </div>

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { CODE_LENGTH, CODE_LETTERS } from "../../shared/protocol.ts";
+import { closeDialogs, morph } from "./motion.ts";
 
 export type Route =
   | { page: "home" }
@@ -34,11 +35,14 @@ const announce = () => {
 };
 
 function subscribe(listener: () => void) {
+  // A swipe back on a phone brings its own movement.
+  const goBack = (event: PopStateEvent) =>
+    event.hasUAVisualTransition ? listener() : morph(listener);
   listeners.add(listener);
-  window.addEventListener("popstate", listener);
+  window.addEventListener("popstate", goBack);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener("popstate", listener);
+    window.removeEventListener("popstate", goBack);
   };
 }
 
@@ -46,9 +50,19 @@ export function useRoute(): Route {
   return routeOf(useSyncExternalStore(subscribe, () => location.pathname));
 }
 
-export function go(path: string, { replace = false } = {}): void {
-  if (replace) history.replaceState(null, "", path);
-  else history.pushState(null, "", path);
-  window.scrollTo(0, 0);
-  announce();
+interface GoOptions {
+  replace?: boolean;
+  /** Runs right before the old page goes. */
+  before?: () => void;
+}
+
+export async function go(path: string, { replace = false, before }: GoOptions = {}): Promise<void> {
+  await closeDialogs();
+  morph(() => {
+    before?.();
+    if (replace) history.replaceState(null, "", path);
+    else history.pushState(null, "", path);
+    window.scrollTo(0, 0);
+    announce();
+  });
 }

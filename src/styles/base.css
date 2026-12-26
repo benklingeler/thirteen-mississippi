@@ -182,14 +182,17 @@ a {
   background: var(--river);
   color: var(--on-river);
   margin-block: 14px;
+  overflow-x: clip;
 }
 
+/* The water flows by one wave and starts again, which nobody can see. */
 .river-edge {
   position: absolute;
-  left: 0;
-  width: 100%;
+  left: -120px;
+  width: calc(100% + 120px);
   height: 16px;
   display: block;
+  animation: flow 9s linear infinite;
 }
 
 .river-edge-far {
@@ -198,7 +201,25 @@ a {
 
 .river-edge-near {
   top: calc(100% - 2px);
-  transform: scaleY(-1);
+  scale: 1 -1;
+  animation-duration: 6.5s;
+}
+
+.river-light {
+  --wave: 480px;
+  position: absolute;
+  top: 0;
+  left: calc(var(--wave) * -1);
+  width: calc(100% + var(--wave));
+  height: 100%;
+  color: light-dark(rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.2));
+  animation: flow 22s linear infinite;
+}
+
+@keyframes flow {
+  to {
+    translate: var(--wave, 120px) 0;
+  }
 }
 
 .top-bar {
@@ -268,6 +289,25 @@ a {
   to {
     transform: rotate(360deg);
   }
+}
+
+/* The river is already there while the table is not. */
+.loading-page main {
+  display: grid;
+  justify-items: center;
+  gap: 1.5rem;
+  padding-top: 22vh;
+}
+
+.loading-page .river {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 1.5rem 0;
+}
+
+.loading-page .spinner-large {
+  position: relative;
 }
 
 .message-page main,
@@ -347,12 +387,29 @@ a {
   *::after {
     /* biome-ignore lint/complexity/noImportantStyles: has to win over every animation */
     animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: what comes one by one comes at once */
+    animation-delay: 0s !important;
+    /* biome-ignore lint/complexity/noImportantStyles: nothing may go on forever */
+    animation-iteration-count: 1 !important;
     /* biome-ignore lint/complexity/noImportantStyles: has to win over every transition */
     transition-duration: 0.01ms !important;
   }
 
-  .spinner {
+  .spinner,
+  .letter {
     animation: none;
+  }
+
+  .card-rain,
+  .drop {
+    display: none;
+  }
+
+  /* The last card can still be seen before the pile is gone or the result covers it. */
+  .raft-card,
+  .result {
+    /* biome-ignore lint/complexity/noImportantStyles: has to win over the rule above */
+    animation-delay: 0.8s !important;
   }
 
   .toast {

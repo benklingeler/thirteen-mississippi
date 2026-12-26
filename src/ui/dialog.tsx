@@ -1,9 +1,11 @@
 import { type ReactNode, useEffect, useRef } from "react";
 import { Icon } from "../art/icon.tsx";
 import { useTexts } from "../i18n/index.ts";
+import { settled } from "../state/motion.ts";
 
 interface DialogProps {
   title: string;
+  /** Runs once the dialog has gone. */
   onClose: () => void;
   children: ReactNode;
   className?: string;
@@ -25,7 +27,9 @@ export function Dialog({ title, onClose, children, className = "" }: DialogProps
       ref={ref}
       className={`dialog ${className}`}
       aria-label={title}
-      onClose={onClose}
+      onClose={() => {
+        if (ref.current) void settled(ref.current).then(onClose);
+      }}
       onClick={(event) => {
         if (event.target === ref.current) ref.current?.close();
       }}

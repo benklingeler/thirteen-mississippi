@@ -1,6 +1,7 @@
 import "@fontsource/gasoek-one/latin-400.css";
 import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
 import "./styles/base.css";
+import "./styles/motion.css";
 import "./styles/cards.css";
 import "./styles/controls.css";
 import "./styles/home.css";

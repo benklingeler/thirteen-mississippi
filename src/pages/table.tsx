@@ -4,16 +4,19 @@ import type { Move } from "../../shared/engine.ts";
 import { CHAT_LENGTH, type ChatLine, type TableView } from "../../shared/protocol.ts";
 import { Avatar } from "../art/avatar.tsx";
 import { Icon } from "../art/icon.tsx";
+import { Water } from "../art/river.tsx";
 import { Wheel } from "../art/wheel.tsx";
 import { CoachText, hintOf, useAdvice } from "../game/coach.tsx";
 import { GameTable } from "../game/game-table.tsx";
 import { useTexts } from "../i18n/index.ts";
+import { closeDialogs } from "../state/motion.ts";
 import { go } from "../state/router.ts";
 import { carryOut, soloPlanFor } from "../state/solo.ts";
 import { playSound } from "../state/sound.ts";
 import { countGame, preferences } from "../state/store.ts";
 import { useTable, withName } from "../state/use-table.ts";
 import { Card } from "../ui/card.tsx";
+import { CardRain } from "../ui/card-rain.tsx";
 import { Dialog } from "../ui/dialog.tsx";
 import { ReactionPicker } from "../ui/reactions.tsx";
 import { TopBar } from "../ui/top-bar.tsx";
@@ -114,10 +117,7 @@ function ConnectedTable({ code }: { code: string }) {
     (seat: number) => reactions.findLast((shown) => shown.seat === seat)?.reaction ?? null,
     [reactions],
   );
-  const leave = () => {
-    send({ type: "leave" });
-    go("/");
-  };
+  const leave = () => go("/", { before: () => send({ type: "leave" }) });
 
   const [isOffline, setIsOffline] = useState(false);
   useEffect(() => {
@@ -138,7 +138,7 @@ function ConnectedTable({ code }: { code: string }) {
   if (status === "removed") {
     return <Message title={t.table.removedTitle}>{t.table.removedText}</Message>;
   }
-  if (!table || isDealing) return <Loading />;
+  if (!table || (isDealing && table.phase === "lobby")) return <Loading />;
 
   const isInGame = table.phase !== "lobby" && table.game !== null;
   const isSeated = you !== null;
@@ -265,6 +265,7 @@ function ConnectedTable({ code }: { code: string }) {
       ) : (
         <Lobby table={table} receivedAt={receivedAt} send={send} />
       )}
+      {result?.kind === "win" && result.winner === you && <CardRain />}
       {result && <Result table={table} send={send} onLeave={leave} />}
 
       {panel === "chat" && (
@@ -299,7 +300,7 @@ function ConnectedTable({ code }: { code: string }) {
             <button type="button" className="button button-danger" onClick={leave}>
               {t.table.leaveYes}
             </button>
-            <button type="button" className="button button-quiet" onClick={() => setPanel(null)}>
+            <button type="button" className="button button-quiet" onClick={closeDialogs}>
               {t.table.leaveNo}
             </button>
           </div>
@@ -385,10 +386,13 @@ export function Message({ title, children }: { title: string; children: ReactNod
 function Loading() {
   const t = useTexts();
   return (
-    <div className="message-page">
+    <div className="loading-page">
       <TopBar />
       <main role="status">
-        <Wheel className="spinner spinner-large" />
+        <div className="river">
+          <Water />
+          <Wheel className="spinner spinner-large" />
+        </div>
         <p>{t.table.loading}</p>
       </main>
     </div>
