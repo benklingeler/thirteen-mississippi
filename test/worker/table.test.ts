@@ -1,6 +1,7 @@
 import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { exports } from "cloudflare:workers";
 import { describe, expect, it, vi } from "vitest";
+import { version } from "../../package.json" with { type: "json" };
 import { advise, sightFrom } from "../../shared/bot.ts";
 import { PRIVATE_SETTINGS } from "../../shared/protocol.ts";
 import { api, newTable, Player } from "./player.ts";
@@ -44,6 +45,12 @@ function anyMove(player: Player) {
 }
 
 describe("the API", () => {
+  it("tells anybody which version runs", async () => {
+    const health = await api("/api/health", { method: "GET", headers: {} });
+    expect(health.status).toBe(200);
+    expect(await health.json()).toEqual({ version });
+  });
+
   it("opens tables only for its own pages", async () => {
     const foreign = await api("/api/tables", { headers: { Origin: "https://evil.test" } });
     expect(foreign.status).toBe(403);

@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+*.woff2 binary
+
+# Folded in pull requests
+pnpm-lock.yaml linguist-generated
+CHANGELOG.md linguist-generated

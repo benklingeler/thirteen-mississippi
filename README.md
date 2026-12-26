@@ -7,6 +7,8 @@
 
 A card game for 2 to 4 players in the browser, on computers and phones. Everybody counts the shared piles up from Ace to King, and the first to play their whole stockpile wins.
 
+**Status:** Active. The game is complete and online. Rules and screens can still change.
+
 [Play it here](https://thirteen-mississippi.benklingeler.workers.dev). There is nothing to install and no account to create. It speaks English, German and Turkish.
 
 <picture>
@@ -52,33 +54,22 @@ You need Node 22.19 or later and [pnpm](https://pnpm.io).
 ```bash
 git clone https://github.com/benklingeler/thirteen-mississippi.git
 cd thirteen-mississippi
-pnpm install
+scripts/setup.sh
 pnpm dev
 ```
 
 A private window is a second player, so you can try a table with yourself.
 
-### Put it online
+The game runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/). Every table is a Durable Object that holds the cards and the connections of its players, and one more finds open tables. [RUNBOOK.md](RUNBOOK.md) says how to put it online under your own account.
 
-The game runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/). Every table is a Durable Object that holds the cards and the connections of its players, and one more finds open tables.
+## Documentation
 
-Put the ID of your own account into `cloudflare.config.ts` and your address into `index.html`, then:
-
-```bash
-pnpm exec cf auth login
-pnpm run deploy
-```
+- [DATA.md](DATA.md): what the game stores about its players, and for how long
+- [BRAND.md](BRAND.md): mark, colors, type and layout
 
 ## Contributing
 
-Problems and ideas go into the [issues](https://github.com/benklingeler/thirteen-mississippi/issues). `pnpm check` runs lint, types, tests and build, and it has to pass before a change goes in.
-
-| Folder   | Content                                                 |
-| -------- | ------------------------------------------------------- |
-| `shared` | Rules, bots and the messages between browser and server |
-| `worker` | The server: tables and the search for open ones         |
-| `src`    | The React app, with all texts in `src/i18n`             |
-| `test`   | Tests for rules, bots and server                        |
+Problems and ideas go into the [issues](https://github.com/benklingeler/thirteen-mississippi/issues). [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build and test. The [Code of Conduct](CODE_OF_CONDUCT.md) applies to everybody who takes part.
 
 ## License
 

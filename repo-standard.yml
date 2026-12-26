@@ -1,0 +1,38 @@
+# Which version of the repo standard applies here, and what is different on purpose.
+standard: 1
+host: github
+owner: own
+visibility: public
+ships: service
+ui: true
+personal_data: true # names, chat and addresses, see DATA.md
+
+commands:
+  setup: scripts/setup.sh
+  dev: pnpm dev
+  test: pnpm test
+  check: pnpm check
+
+# Only for tools that the audit does not find by itself: item and tool.
+tools: {}
+
+# Items of the group "if relevant": true or false. An item left out is still open.
+relevant:
+  decisions: false # tables live for hours, so storage and host can change without a move of data
+  brand: true
+  skills: false
+  drift-check: true # scripts/check-docs.mjs, run by pnpm check
+  upgrade-notes: false # nobody installs or calls it
+  runtime-version: true # GET /api/health
+  toolchain: true
+  smoke-test: true # test/worker/table.test.ts plays a game to the end over real sockets
+  ci: true
+  secret-scan: true
+  branch-protection: true # to be set on GitHub by the owner, see the ruleset settings
+  data: true
+  archive: false
+
+# Item and reason.
+exceptions:
+  env-example: No variables and no secrets. All settings are in cloudflare.config.ts
+  provenance: No release files. The game is deployed with pnpm run deploy
