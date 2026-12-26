@@ -7,8 +7,11 @@
 }
 
 .table-title {
-  font: 400 1.125rem / 1 var(--display);
+  min-width: 0;
+  overflow: hidden;
+  font: 400 1.125rem / 1.5 var(--display);
   letter-spacing: 0.04em;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
