@@ -1,0 +1,161 @@
+.lobby {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 3rem;
+  display: grid;
+  gap: 2.25rem;
+}
+
+.lobby h1 {
+  font-size: clamp(1.75rem, 6vw, 3rem);
+}
+
+.lobby h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: 1.375rem;
+  margin-bottom: 0.875rem;
+}
+
+.lobby h2 small {
+  font: 400 0.9375rem var(--body);
+  color: var(--ink-soft);
+}
+
+.lobby-invite {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 1rem;
+}
+
+.lobby-invite .code {
+  display: inline-block;
+  padding: 0.12em 0.3em 0.08em;
+  border-radius: 14px;
+  background: var(--river);
+  color: var(--on-river);
+  font-size: clamp(3rem, 15vw, 5rem);
+  letter-spacing: 0.06em;
+  line-height: 1;
+  user-select: all;
+}
+
+.invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.qr {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 20rem;
+}
+
+.qr > div {
+  flex: none;
+  width: 7.5rem;
+  height: 7.5rem;
+}
+
+.qr svg {
+  display: block;
+  border-radius: 8px;
+}
+
+.lobby-seats ul {
+  display: grid;
+  gap: 2px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.seat {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--bank-raised);
+}
+
+.seat-free {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  background: var(--bank-sunken);
+  color: var(--ink-soft);
+}
+
+.seat-name {
+  display: grid;
+  line-height: 1.25;
+  min-width: 0;
+  margin-right: auto;
+}
+
+.seat-name strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seat-name small {
+  color: var(--ink-soft);
+}
+
+.seat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink);
+}
+
+.seat-wins {
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.lobby-start {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.lobby-wait {
+  margin-top: 1rem;
+}
+
+.lobby-rules {
+  display: grid;
+  align-content: start;
+  gap: 1.125rem;
+}
+
+.lobby-rules h2 {
+  margin-bottom: 0;
+}
+
+@media (min-width: 860px) {
+  .lobby {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    column-gap: 4rem;
+    padding-top: 2.5rem;
+  }
+
+  .lobby.is-public {
+    grid-template-columns: minmax(0, 34rem);
+    justify-content: center;
+  }
+
+  .lobby-seats {
+    grid-column: 1;
+  }
+
+  .lobby-rules {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}

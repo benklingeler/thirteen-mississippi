@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#ffc233" />
+  <g transform="translate(256 256) scale(4.100)" fill="#14312c">
+    <circle r="27" fill="none" stroke="#14312c" stroke-width="7" />
+    <circle r="8" />
+    <g id="p"><rect x="-5.500" y="-48" width="11" height="17" rx="2.500" /><rect x="-1.400" y="-26" width="2.800" height="20" /></g>
+    <use href="#p" transform="rotate(27.692)" />
+    <use href="#p" transform="rotate(55.385)" />
+    <use href="#p" transform="rotate(83.077)" />
+    <use href="#p" transform="rotate(110.769)" />
+    <use href="#p" transform="rotate(138.462)" />
+    <use href="#p" transform="rotate(166.154)" />
+    <use href="#p" transform="rotate(193.846)" />
+    <use href="#p" transform="rotate(221.538)" />
+    <use href="#p" transform="rotate(249.231)" />
+    <use href="#p" transform="rotate(276.923)" />
+    <use href="#p" transform="rotate(304.615)" />
+    <use href="#p" transform="rotate(332.308)" />
+  </g>
+</svg>
