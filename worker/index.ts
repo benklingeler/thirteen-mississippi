@@ -1,4 +1,5 @@
 import { exports } from "cloudflare:workers";
+import { version } from "../package.json" with { type: "json" };
 import { CODE_LENGTH, CODE_LETTERS } from "../shared/protocol.ts";
 import { createTable } from "./matchmaker.ts";
 
@@ -20,6 +21,7 @@ function isOwnPage(request: Request, url: URL): boolean {
 export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === "/api/health") return Response.json({ version });
     if (!isOwnPage(request, url)) return problem(403, "origin");
     const address = request.headers.get("CF-Connecting-IP") ?? "local";
 
