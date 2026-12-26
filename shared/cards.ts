@@ -24,22 +24,6 @@ export function isJoker(card: CardId): boolean {
   return rankOf(card) === JOKER;
 }
 
-const LETTERS: Record<number, string> = { 0: "Joker", 1: "A", 11: "J", 12: "Q", 13: "K" };
-const NAMES: Record<number, string> = { 0: "Joker", 1: "Ace", 11: "Jack", 12: "Queen", 13: "King" };
-
-export function rankLabel(rank: number): string {
-  return LETTERS[rank] ?? String(rank);
-}
-
-export function rankName(rank: number): string {
-  return NAMES[rank] ?? String(rank);
-}
-
-/** "an Ace", "an 8", "a King" */
-export function aRank(rank: number): string {
-  return `${rank === 1 || rank === 8 ? "an" : "a"} ${rankName(rank)}`;
-}
-
 export type Random = () => number;
 
 export function shuffle<T>(items: readonly T[], random: Random): T[] {

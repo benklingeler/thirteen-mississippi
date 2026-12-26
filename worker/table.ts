@@ -1,4 +1,4 @@
-import { DurableObject } from "cloudflare:workers";
+import { DurableObject, exports } from "cloudflare:workers";
 import { type BotLevel, chooseMove, finishTurn, sightOf } from "../shared/bot.ts";
 import {
   applyMove,
@@ -34,8 +34,8 @@ import { parseMessage } from "./validate.ts";
 const SECOND = 1_000;
 const MINUTE = 60 * SECOND;
 
-const BOT_FIRST_MOVE_MS = 1_300;
-const BOT_NEXT_MOVE_MS = 850;
+const BOT_FIRST_MOVE_MS = { normal: 1_300, slow: 2_200 };
+const BOT_NEXT_MOVE_MS = { normal: 850, slow: 2_200 };
 /** A move that was on its way when the clock ran out still counts. */
 const LATE_MOVE_MS = 700;
 const MISSED_TURNS_TO_AUTOPILOT = 2;
@@ -324,7 +324,8 @@ export class Table extends DurableObject<Env> {
     if (table.phase !== "playing" || !table.game) return;
     const seat = table.seats[table.game.turn];
     if (!seat || seat.kind === "bot" || seat.autopilot) {
-      table.botMovesAt = Date.now() + (isSameTurn ? BOT_NEXT_MOVE_MS : BOT_FIRST_MOVE_MS);
+      const pace = isSameTurn ? BOT_NEXT_MOVE_MS : BOT_FIRST_MOVE_MS;
+      table.botMovesAt = Date.now() + (table.settings.slowBots ? pace.slow : pace.normal);
     } else if (table.settings.turnSeconds > 0) {
       table.turnEndsAt = Date.now() + table.settings.turnSeconds * SECOND;
     }
@@ -401,7 +402,7 @@ export class Table extends DurableObject<Env> {
     this.handleOfflineSeats(table, now);
     if (table.startsAt !== null && now >= table.startsAt) return this.begin(table);
     if (table.game && table.botMovesAt !== null && now >= table.botMovesAt) {
-      const level = table.seats[table.game.turn]?.level ?? "sharp";
+      const level = table.seats[table.game.turn]?.level ?? "medium";
       events = this.advance(
         table,
         table.game,
@@ -462,7 +463,7 @@ export class Table extends DurableObject<Env> {
   }
 
   private matchmaker() {
-    return this.env.MATCHMAKER.getByName("matchmaker");
+    return exports.Matchmaker.getByName("matchmaker");
   }
 
   private reportToMatchmaker(table: TableState): void {
@@ -523,7 +524,7 @@ function newSeat({ name, avatar }: Profile): Omit<Seat, "kind" | "token"> {
   return {
     name,
     avatar,
-    level: "sharp",
+    level: "medium",
     offlineSince: null,
     autopilot: false,
     missedTurns: 0,

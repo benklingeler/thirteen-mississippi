@@ -1,12 +1,11 @@
 import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
-import { env } from "cloudflare:workers";
+import { exports } from "cloudflare:workers";
 import { describe, expect, it, vi } from "vitest";
-import { chooseMove } from "../../shared/bot.ts";
+import { advise, sightFrom } from "../../shared/bot.ts";
 import { PRIVATE_SETTINGS } from "../../shared/protocol.ts";
-import { ownBench } from "../../shared/view.ts";
 import { api, newTable, Player } from "./player.ts";
 
-const stubOf = (code: string) => env.TABLES.getByName(code);
+const stubOf = (code: string) => exports.Table.getByName(code);
 
 /** Moves every stored time into the past, then lets the alarm act on it. */
 async function passTime(code: string, ms: number): Promise<void> {
@@ -39,14 +38,9 @@ function activeAndWaiting([host, guest]: [Player, Player]): [Player, Player] {
 
 function anyMove(player: Player) {
   const game = player.table?.game;
-  const bench = game && ownBench(game);
-  if (!game || !bench) throw new Error("Not playing");
-  const move = chooseMove(
-    { builds: game.builds, bench, rivals: [], stalled: false },
-    "sharp",
-    Math.random,
-  );
-  return { type: "move" as const, turn: game.turnCount, move };
+  const sight = game && sightFrom(game);
+  if (!game || !sight) throw new Error("Not playing");
+  return { type: "move" as const, turn: game.turnCount, move: advise(sight).move };
 }
 
 describe("the API", () => {
@@ -237,7 +231,7 @@ describe("a game", () => {
     const host = await new Player("Host").connect(code);
     await host.sees(({ seats }) => seats.length === 1);
     host.send({ type: "settings", settings: { ...PRIVATE_SETTINGS, stockSize: 5 } });
-    host.send({ type: "add-bot", level: "sharp" });
+    host.send({ type: "add-bot", level: "hard" });
     await host.sees(({ seats, settings }) => seats.length === 2 && settings.stockSize === 5);
     host.send({ type: "start" });
     await host.sees(({ phase }) => phase === "playing");

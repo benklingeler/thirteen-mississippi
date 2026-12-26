@@ -1,3 +1,4 @@
+import { BOT_LEVELS } from "../shared/bot.ts";
 import { TOTAL_CARDS } from "../shared/cards.ts";
 import {
   AUX_PILES,
@@ -50,11 +51,12 @@ function parseProfile(value: unknown): Profile | null {
 
 function parseSettings(value: unknown): TableSettings | null {
   if (!isFields(value)) return null;
-  const { stockSize, turnSeconds, openStock, emptyDeck, coverLastJoker } = value;
+  const { stockSize, turnSeconds, openStock, emptyDeck, coverLastJoker, coach, slowBots } = value;
   if (!oneOf(STOCK_SIZES, stockSize) || !oneOf(TURN_SECONDS, turnSeconds)) return null;
   if (!oneOf(["borrow", "draw"] as const, emptyDeck)) return null;
   if (typeof openStock !== "boolean" || typeof coverLastJoker !== "boolean") return null;
-  return { stockSize, turnSeconds, openStock, emptyDeck, coverLastJoker };
+  if (typeof coach !== "boolean" || typeof slowBots !== "boolean") return null;
+  return { stockSize, turnSeconds, openStock, emptyDeck, coverLastJoker, coach, slowBots };
 }
 
 function parseSource(value: unknown): Source | null {
@@ -112,9 +114,7 @@ export function parseMessage(raw: string | ArrayBuffer): ClientMessage | null {
       return settings && { type: "settings", settings };
     }
     case "add-bot":
-      return oneOf(["easy", "sharp"] as const, value.level)
-        ? { type: "add-bot", level: value.level }
-        : null;
+      return oneOf(BOT_LEVELS, value.level) ? { type: "add-bot", level: value.level } : null;
     case "remove-seat":
       return isIndex(value.seat, 4) ? { type: "remove-seat", seat: value.seat } : null;
     case "move": {

@@ -25,6 +25,8 @@ export interface GameView {
   dealer: number;
   turn: number;
   turnCount: number;
+  /** Nobody played a card for a whole round. */
+  isStalled: boolean;
   result: GameResult | null;
   /** The viewer's own cards, or null for somebody who only watches. */
   own: { player: number; hand: CardId[]; stock: CardId[] | null } | null;
@@ -46,6 +48,7 @@ export function viewFor(state: GameState, player: number | null): GameView {
     dealer: state.dealer,
     turn: state.turn,
     turnCount: state.turnCount,
+    isStalled: state.idleTurns > state.players.length,
     result: state.result,
     own:
       player === null || !cards

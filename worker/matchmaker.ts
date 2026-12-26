@@ -1,4 +1,4 @@
-import { DurableObject } from "cloudflare:workers";
+import { DurableObject, exports } from "cloudflare:workers";
 import { MAX_PLAYERS } from "../shared/engine.ts";
 import { PUBLIC_SETTINGS } from "../shared/protocol.ts";
 import { randomCode } from "./random.ts";
@@ -30,7 +30,7 @@ export class Matchmaker extends DurableObject<Env> {
       this.ctx.storage.kv.put(code, { players: table.players + 1, seenAt: now });
       return code;
     }
-    const code = await createTable(this.env, true);
+    const code = await createTable(true);
     this.ctx.storage.kv.put(code, { players: EXPECTED_PLAYERS, seenAt: now });
     return code;
   }
@@ -42,10 +42,10 @@ export class Matchmaker extends DurableObject<Env> {
   }
 }
 
-export async function createTable(env: Env, isPublic: boolean): Promise<string> {
+export async function createTable(isPublic: boolean): Promise<string> {
   for (;;) {
     const code = randomCode();
     const settings = isPublic ? PUBLIC_SETTINGS : undefined;
-    if (await env.TABLES.getByName(code).open(code, isPublic, settings)) return code;
+    if (await exports.Table.getByName(code).open(code, isPublic, settings)) return code;
   }
 }

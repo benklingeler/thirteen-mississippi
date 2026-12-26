@@ -1,3 +1,4 @@
+import { exports } from "cloudflare:workers";
 import { CODE_LENGTH, CODE_LETTERS } from "../shared/protocol.ts";
 import { createTable } from "./matchmaker.ts";
 
@@ -29,8 +30,8 @@ export default {
       }
       const code =
         url.pathname === "/api/quick"
-          ? await env.MATCHMAKER.getByName("matchmaker").findTable()
-          : await createTable(env, false);
+          ? await exports.Matchmaker.getByName("matchmaker").findTable()
+          : await createTable(false);
       return Response.json({ code }, { status: 201 });
     }
 
@@ -40,6 +41,6 @@ export default {
     if (!(await env.CONNECT_LIMIT.limit({ key: address })).success) {
       return problem(429, "slow-down");
     }
-    return env.TABLES.getByName(code).fetch(request);
+    return exports.Table.getByName(code).fetch(request);
   },
 } satisfies ExportedHandler<Env>;

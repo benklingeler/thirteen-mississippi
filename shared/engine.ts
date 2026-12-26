@@ -144,7 +144,8 @@ export function sourceCard(bench: Bench, from: Source): CardId | null {
   }
 }
 
-function withoutSource(bench: Bench, from: Source): Bench {
+/** The cards of a player once one of them has been played. */
+export function benchAfter(bench: Bench, from: Source): Bench {
   switch (from.zone) {
     case "hand":
       return { ...bench, hand: bench.hand.filter((card) => card !== from.card) };
@@ -159,7 +160,11 @@ function withoutSource(bench: Bench, from: Source): Bench {
   }
 }
 
-function pilesAfter(builds: readonly (readonly CardId[])[], card: CardId, to: number): CardId[][] {
+export function buildsAfter(
+  builds: readonly (readonly CardId[])[],
+  card: CardId,
+  to: number,
+): CardId[][] {
   return builds.map((pile, index) => {
     if (index !== to) return [...pile];
     if (pile.length >= KING) return [card];
@@ -211,7 +216,7 @@ export function playProblem(
     return "wrong-rank";
   }
   if (winsAtOnce(bench, from, card)) return null;
-  if (canCoverJokers(pilesAfter(builds, card, to), withoutSource(bench, from))) return null;
+  if (canCoverJokers(buildsAfter(builds, card, to), benchAfter(bench, from))) return null;
   return isJoker(card) ? "no-cover" : "cover-needed";
 }
 

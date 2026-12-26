@@ -19,10 +19,23 @@ export const CODE_LETTERS = "BCDFGHJKLMNPQRSTVWXZ";
 export interface TableSettings extends HouseRules {
   /** Seconds to think per move, 0 for no limit. */
   turnSeconds: number;
+  /** Players may let the coach mark and explain the best move on their own screen. */
+  coach: boolean;
+  /** Bots leave enough time to follow what they do. */
+  slowBots: boolean;
 }
 
-export const PRIVATE_SETTINGS: TableSettings = { ...DEFAULT_RULES, turnSeconds: 0 };
-export const PUBLIC_SETTINGS: TableSettings = { ...DEFAULT_RULES, stockSize: 9, turnSeconds: 60 };
+export const PRIVATE_SETTINGS: TableSettings = {
+  ...DEFAULT_RULES,
+  turnSeconds: 0,
+  coach: false,
+  slowBots: false,
+};
+export const PUBLIC_SETTINGS: TableSettings = {
+  ...PRIVATE_SETTINGS,
+  stockSize: 9,
+  turnSeconds: 60,
+};
 
 export interface Profile {
   name: string;
