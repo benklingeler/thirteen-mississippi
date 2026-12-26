@@ -1,21 +1,13 @@
 import { REACTIONS, type Reaction } from "../../shared/protocol.ts";
+import { ReactionArt } from "../art/reaction-art.tsx";
 import { useTexts } from "../i18n/index.ts";
-
-const SIGNS: Record<Reaction, string> = {
-  splash: "💦",
-  clap: "👏",
-  laugh: "😂",
-  gasp: "😱",
-  hurry: "⏳",
-  heart: "❤️",
-};
 
 export function ReactionBubble({ reaction }: { reaction: Reaction | null }) {
   const t = useTexts();
   if (!reaction) return null;
   return (
-    <span className="reaction-bubble" role="img" aria-label={t.reactions[reaction]}>
-      {SIGNS[reaction]}
+    <span key={reaction} className="reaction-bubble" role="img" aria-label={t.reactions[reaction]}>
+      <ReactionArt name={reaction} />
     </span>
   );
 }
@@ -32,7 +24,7 @@ export function ReactionPicker({ onPick }: { onPick: (reaction: Reaction) => voi
           title={t.reactions[reaction]}
           onClick={() => onPick(reaction)}
         >
-          {SIGNS[reaction]}
+          <ReactionArt name={reaction} />
         </button>
       ))}
     </div>

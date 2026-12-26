@@ -6,6 +6,7 @@ import "./styles/controls.css";
 import "./styles/home.css";
 import "./styles/lobby.css";
 import "./styles/game.css";
+import "./styles/reactions.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app.tsx";

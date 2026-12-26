@@ -1,0 +1,368 @@
+.react-anchor {
+  position: relative;
+}
+
+.reaction-picker {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.25rem);
+  right: -3rem;
+  display: flex;
+  padding: 0.25rem;
+  border-radius: 14px;
+  background: var(--bank-raised);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.3);
+  animation: open 0.18s cubic-bezier(0.2, 0.75, 0.3, 1);
+}
+
+.reaction-picker button {
+  display: grid;
+  place-items: center;
+  width: 2.875rem;
+  height: 2.875rem;
+  border-radius: 10px;
+}
+
+.reaction-picker button:hover {
+  background: var(--bank-sunken);
+}
+
+@keyframes open {
+  from {
+    translate: 0 -6px;
+    opacity: 0;
+  }
+}
+
+.reaction-bubble {
+  position: absolute;
+  z-index: 5;
+  /* On the face of whoever sends it. The name stays free. */
+  left: -0.375rem;
+  top: 50%;
+  margin-top: -1.625rem;
+  animation: pop 2.6s both;
+  pointer-events: none;
+}
+
+.status-row .reaction-bubble {
+  left: auto;
+  right: max(0.75rem, calc(50% - var(--cw) * 3));
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+
+  8% {
+    transform: scale(1.14);
+    opacity: 1;
+  }
+
+  13%,
+  86% {
+    transform: none;
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+}
+
+/* The pictures. In the picker they stand still until somebody points at them. */
+.rx {
+  display: block;
+  width: 2.125rem;
+  height: 2.125rem;
+  overflow: visible;
+}
+
+.reaction-bubble .rx {
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.rx [class^="rx-"] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: 0.8s ease-in-out infinite;
+}
+
+.reaction-picker button:not(:hover, :focus-visible) .rx [class^="rx-"] {
+  animation: none;
+}
+
+.rx .rx-crown {
+  transform-origin: bottom;
+  animation-name: rx-crown;
+}
+
+.rx .rx-ring {
+  animation-name: rx-ring;
+}
+
+.rx .rx-drop {
+  animation-name: rx-drop;
+}
+
+.rx .rx-hand {
+  transform-origin: bottom;
+  animation-name: rx-hand;
+  animation-duration: 0.36s;
+}
+
+.rx .rx-spark {
+  transform-origin: bottom;
+  animation-name: rx-spark;
+  animation-duration: 0.36s;
+}
+
+.rx .rx-shake {
+  animation-name: rx-shake;
+  animation-duration: 0.42s;
+}
+
+.rx .rx-mouth {
+  transform-origin: top;
+  animation-name: rx-mouth;
+  animation-duration: 0.42s;
+}
+
+.rx .rx-tear {
+  animation-name: rx-tear;
+  animation-timing-function: ease-in;
+}
+
+.rx .rx-jump {
+  animation-name: rx-jump;
+  animation-duration: 1.3s;
+}
+
+.rx .rx-gape {
+  animation-name: rx-gape;
+  animation-duration: 1.3s;
+}
+
+.rx .rx-brows {
+  animation-name: rx-brows;
+  animation-duration: 1.3s;
+}
+
+.rx .rx-ring-bell {
+  animation-name: rx-bell;
+  animation-duration: 0.3s;
+}
+
+.rx .rx-pointer {
+  transform-origin: bottom;
+  animation-name: turn;
+  animation-timing-function: linear;
+}
+
+.rx .rx-beat {
+  animation-name: rx-beat;
+}
+
+.rx .rx-rise {
+  animation-name: rx-rise;
+  animation-duration: 1.3s;
+  animation-timing-function: ease-out;
+}
+
+.rx .rx-rise.rx-right {
+  animation-delay: 0.5s;
+}
+
+@keyframes rx-crown {
+  0% {
+    transform: scale(0.8, 0.25);
+  }
+
+  45% {
+    transform: scale(1, 1.08);
+  }
+
+  100% {
+    transform: scale(1.05, 0.25);
+  }
+}
+
+@keyframes rx-ring {
+  from {
+    transform: scale(0.4);
+  }
+
+  to {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes rx-drop {
+  0% {
+    transform: translateY(24px) scale(0.4);
+    opacity: 0;
+  }
+
+  45% {
+    transform: none;
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+}
+
+@keyframes rx-hand {
+  0%,
+  100% {
+    transform: rotate(-24deg);
+  }
+
+  50% {
+    transform: none;
+  }
+}
+
+@keyframes rx-spark {
+  0%,
+  35% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+
+  55% {
+    transform: none;
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes rx-shake {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+
+  50% {
+    transform: translateY(-2px) rotate(7deg);
+  }
+}
+
+@keyframes rx-mouth {
+  50% {
+    transform: scaleY(0.6);
+  }
+}
+
+@keyframes rx-tear {
+  from {
+    transform: scale(0.3);
+  }
+
+  to {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+}
+
+@keyframes rx-jump {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+
+  15% {
+    transform: translateY(-6px) scale(1.06);
+  }
+
+  25%,
+  35%,
+  45% {
+    transform: translateX(-1.5px);
+  }
+
+  30%,
+  40%,
+  50% {
+    transform: translateX(1.5px);
+  }
+}
+
+@keyframes rx-gape {
+  0% {
+    transform: scale(0.35);
+  }
+
+  18%,
+  80% {
+    transform: scale(1.1);
+  }
+
+  100% {
+    transform: scale(0.35);
+  }
+}
+
+@keyframes rx-brows {
+  18%,
+  80% {
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes rx-bell {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes rx-beat {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+
+  20% {
+    transform: scale(1.14);
+  }
+
+  35% {
+    transform: scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reaction-bubble,
+  .rx [class^="rx-"][class] {
+    animation: none;
+  }
+}
+
+@keyframes rx-rise {
+  from {
+    transform: translateY(60px) scale(0.4);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateY(-30px);
+    opacity: 0;
+  }
+}
