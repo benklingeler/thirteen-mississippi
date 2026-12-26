@@ -13,6 +13,8 @@ import {
   type TableView,
 } from "../../shared/protocol.ts";
 import { currentTexts } from "../i18n/index.ts";
+import { inOrder, morph } from "./motion.ts";
+import { soloPlanFor } from "./solo.ts";
 import { playerToken, preferences } from "./store.ts";
 
 export type ConnectionStatus = "connecting" | "open" | "lost" | "missing" | "left" | "removed";
@@ -71,6 +73,13 @@ const EMPTY: Snapshot = {
 /** What a move changes for the person who makes it. The same before and after: it never arrived. */
 function ownCards({ game }: TableView): string {
   return JSON.stringify([game?.turnCount, game?.own, game?.own && game.players[game.own.player]]);
+}
+
+/** From loading to the lobby, from there to the game and back. The result lies over the game. */
+function isNewScene(code: string, before: TableView | null, after: TableView): boolean {
+  // Somebody who plays alone never sees the lobby that the cards are dealt from.
+  if (after.phase === "lobby" && soloPlanFor(code)?.isDealt === false) return false;
+  return before === null || (before.phase !== after.phase && after.phase !== "over");
 }
 
 /** Holds the line to one table and mends it by itself for as long as the page is open. */
@@ -212,20 +221,28 @@ export function useTable(code: string): Connection {
   useEffect(() => {
     let isActive = true;
     let nextId = 1;
-    const update = (change: (before: Snapshot) => Snapshot) => {
-      if (isActive) setSnapshot(change);
-    };
+    let shown: TableView | null = null;
+    const update = (change: (before: Snapshot) => Snapshot, show = inOrder) =>
+      show(() => {
+        if (isActive) setSnapshot(change);
+      });
 
     const receive = (message: ServerMessage) => {
       if (message.type === "table") {
         const added = message.events.map((event) => ({ id: nextId++, event }));
-        update((before) => ({
-          ...before,
-          status: "open",
-          table: message.table,
-          receivedAt: performance.now(),
-          events: [...before.events, ...added].slice(-EVENTS_KEPT),
-        }));
+        const receivedAt = performance.now();
+        const isMorph = isNewScene(code, shown, message.table);
+        shown = message.table;
+        update(
+          (before) => ({
+            ...before,
+            status: "open",
+            table: message.table,
+            receivedAt,
+            events: [...before.events, ...added].slice(-EVENTS_KEPT),
+          }),
+          isMorph ? morph : inOrder,
+        );
       } else if (message.type === "notice") {
         const id = nextId++;
         update((before) => ({
@@ -246,10 +263,13 @@ export function useTable(code: string): Connection {
     };
 
     const line = new TableLine(code, receive, (status) =>
-      update((before) => {
-        if (before.status === "removed") return before;
-        return { ...before, status: status === "lost" && !before.table ? "connecting" : status };
-      }),
+      update(
+        (before) => {
+          if (before.status === "removed") return before;
+          return { ...before, status: status === "lost" && !before.table ? "connecting" : status };
+        },
+        status === "lost" ? inOrder : morph,
+      ),
     );
     lineRef.current = line;
     return () => {

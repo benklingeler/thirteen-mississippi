@@ -19,7 +19,7 @@ export async function playSolo(choice: SoloChoice, isTraining: boolean): Promise
   const code = await openPrivateTable();
   save({ ...choice, code, isTraining, isDealt: false });
   preferences.set({ coach: isTraining });
-  go(tablePath(code));
+  await go(tablePath(code));
 }
 
 function save(plan: SoloPlan): void {

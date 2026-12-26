@@ -1,14 +1,15 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Avatar as AvatarName } from "../../shared/protocol.ts";
 
 const DARK = "#14312c";
 
+/** The class lets it blink. */
 function Eye({ x, y, r = 3 }: { x: number; y: number; r?: number }) {
   return (
-    <>
+    <g className="eye">
       <circle cx={x} cy={y} r={r} fill={DARK} />
       <circle cx={x + r * 0.35} cy={y - r * 0.35} r={r * 0.32} fill="#fff" />
-    </>
+    </g>
   );
 }
 
@@ -103,7 +104,7 @@ const PICTURES: Record<AvatarName, ReactNode> = {
       />
       <circle cx="14" cy="10.500" r="4.300" fill="#f3e27a" />
       <circle cx="34" cy="10.500" r="4.300" fill="#f3e27a" />
-      <path d="M14 7v7M34 7v7" {...line} strokeWidth={2.6} />
+      <path className="eye" d="M14 7v7M34 7v7" {...line} strokeWidth={2.6} />
       <path d="M8 36c5 3 10 4 16 4s11-1 16-4" {...line} />
       <path
         d="m11 37.500 2 4 2.600-3ZM19 39.500l2 3.500 2-3.200ZM25 39.800l2 3.200 2-3.500ZM32.400 38.500l2.600 3 2-4Z"
@@ -115,9 +116,20 @@ const PICTURES: Record<AvatarName, ReactNode> = {
   ),
 };
 
-export function Avatar({ name, className = "avatar" }: { name: AvatarName; className?: string }) {
+interface AvatarProps {
+  name: AvatarName;
+  /** Whose face it is. It travels along when the page changes. */
+  seat?: number | "me";
+}
+
+export function Avatar({ name, seat }: AvatarProps) {
   return (
-    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+    <svg
+      viewBox="0 0 48 48"
+      className={seat === undefined ? "avatar" : "avatar avatar-seat"}
+      style={seat === undefined ? undefined : ({ "--seat": `seat-${seat}` } as CSSProperties)}
+      aria-hidden="true"
+    >
       {PICTURES[name]}
     </svg>
   );

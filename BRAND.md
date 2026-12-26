@@ -47,7 +47,18 @@ Yellow belongs to the river and to the best move. Do not use it for decoration. 
 
 ## Drawings
 
-Court cards, animals and reactions are flat, with dark round lines in `#14312c` and few colors. No system emoji. Movement shows where a card goes, and it stops for people who ask their device for less motion.
+Court cards, animals and reactions are flat, with dark round lines in `#14312c` and few colors. No system emoji.
+
+## Motion
+
+Movement shows where something goes, whose turn it is, or answers a tap. The river flows all the time, and slowly, so that it does not draw the eye away from the cards.
+
+- A card flies from the place it had to the place it gets, and turns over on the way when it was face down.
+- One page turns into the next. River, name, wheel and animals travel to their new places, and everything else fades.
+- The wheel rolls to the player whose turn it is.
+- A finished pile drifts away on the river, and a win lets cards rain.
+- What arrives slows down (`--settle`), and what answers a tap swings a little (`--spring`). Both curves are in `src/styles/motion.css`.
+- For people who ask their device for less motion, everything is in its new place at once and nothing moves by itself. A finished pile and the end of a game still wait a moment, so that the last card can be seen.
 
 ## Icons
 

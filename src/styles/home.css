@@ -26,8 +26,16 @@
   letter-spacing: -0.015em;
 }
 
-.wordmark span {
+.wordmark .word {
   display: block;
+  width: fit-content;
+  max-width: none;
+  margin: 0;
+}
+
+/* On the first visit the letters jump out of the water. */
+:root:not([data-moved]) .wordmark .letter {
+  animation: pop-up 0.55s calc(var(--i) * 28ms) var(--spring) backwards;
 }
 
 .home-river {
@@ -47,14 +55,39 @@
 
 .home-cards > span {
   flex: 0 1 var(--cw);
-  animation: deal-in 0.42s cubic-bezier(0.2, 0.75, 0.3, 1) backwards;
-  animation-delay: calc(var(--i) * 65ms + 150ms);
+  animation: deal-in 0.55s var(--settle) backwards;
+  animation-delay: calc(var(--i) * 60ms + 150ms);
 }
 
 @keyframes deal-in {
   from {
     translate: 60vw 0;
+    rotate: 16deg;
     opacity: 0;
+  }
+}
+
+/* Now and then a wave runs through the row, from the Ace to the King. */
+.home-cards .card {
+  animation: wave 8s calc(var(--i) * 85ms + 2.4s) ease-in-out infinite;
+}
+
+@keyframes wave {
+  0%,
+  11%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+
+  4% {
+    translate: 0 -9%;
+    rotate: -2deg;
+  }
+
+  8% {
+    translate: 0 2%;
+    rotate: 0.5deg;
   }
 }
 

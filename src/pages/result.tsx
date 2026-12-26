@@ -1,6 +1,7 @@
 import type { ClientMessage, TableView } from "../../shared/protocol.ts";
 import { Avatar } from "../art/avatar.tsx";
 import { useTexts } from "../i18n/index.ts";
+import { Letters } from "../ui/letters.tsx";
 
 interface ResultProps {
   table: TableView;
@@ -30,14 +31,16 @@ export function Result({ table, send, onLeave }: ResultProps) {
   );
   return (
     <section className="result" aria-label={t.result.label} role="status">
-      <h2>{title}</h2>
+      <h2>
+        <Letters text={title} />
+      </h2>
       {winner === null && <p>{t.result.drawText}</p>}
       <ol>
         {order.map(({ player, stockCount }) => {
           const seat = seats[player];
           if (!seat) return null;
           return (
-            <li key={player}>
+            <li key={player} className={player === winner ? "is-winner" : undefined}>
               <Avatar name={seat.avatar} />
               <span className="result-name">
                 <strong title={seat.name}>{seat.name}</strong>

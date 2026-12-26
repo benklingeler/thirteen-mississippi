@@ -40,9 +40,11 @@ export function CoachText({ view, seats, advice }: CoachTextProps) {
   const { player } = view.own;
   const nameOf = (rival: number) =>
     seats[(player + rival + 1) % view.players.length]?.name ?? t.game.somebody;
+  const what = t.coach.move(move);
+  const why = t.coach.why(advice.reason, move.rank, nameOf);
   return (
-    <span className="coach-text">
-      <strong>{t.coach.move(move)}</strong> {t.coach.why(advice.reason, move.rank, nameOf)}
+    <span key={`${what}${why}`} className="coach-text">
+      <strong>{what}</strong> {why}
     </span>
   );
 }

@@ -1,9 +1,11 @@
 import type { CSSProperties, PointerEvent } from "react";
 import { type CardId, isJoker, rankOf } from "../../shared/cards.ts";
-import { hasOpenJoker, nextRank, type Source, top } from "../../shared/engine.ts";
+import { nextRank, type Source, top } from "../../shared/engine.ts";
 import { Icon } from "../art/icon.tsx";
+import { DARK, DROP, WATER } from "../art/reaction-art.tsx";
 import { useTexts } from "../i18n/index.ts";
 import { Card, CardBack, CardPlace } from "../ui/card.tsx";
+import { Counter } from "../ui/counter.tsx";
 
 /** What the piles need from the table to be pressed, dragged and marked. */
 export interface Touch {
@@ -17,20 +19,100 @@ export function depth(count: number, cardsPerEdge = 1): CSSProperties {
   return { "--depth": edges } as CSSProperties;
 }
 
+interface TopCardsProps {
+  pile: readonly CardId[];
+  small?: boolean;
+  /** On a shared pile a joker shows the rank it stands for. */
+  isCounted?: boolean;
+}
+
+/** The top card and the one below, which shows while the top card is still on its way. */
+export function TopCards({ pile, small = false, isCounted = false }: TopCardsProps) {
+  const first = Math.max(0, pile.length - 2);
+  return pile.slice(first).map((card, position) => (
+    <span key={card} className="layer">
+      <Card card={card} small={small} standsFor={isCounted ? first + position + 1 : null} />
+    </span>
+  ));
+}
+
+/** A stockpile turns its next card over. Until then the pile below shows its back. */
+export function StockCards({
+  topCard,
+  count,
+  small = false,
+}: {
+  topCard: CardId;
+  count: number;
+  small?: boolean;
+}) {
+  return (
+    <>
+      {count > 1 && (
+        <span className="layer">
+          <CardBack />
+        </span>
+      )}
+      <span key={topCard} className="layer">
+        <Card card={topCard} small={small} />
+      </span>
+    </>
+  );
+}
+
+/** A finished pile on its way down the river. */
+export interface Raft {
+  id: number;
+  pile: number;
+  cards: readonly CardId[];
+}
+
+/** How high each drop of the splash jumps, from the left to the right. */
+const DROPS = [0.55, 0.95, 0.7, 1.2, 0.8, 1.05, 0.6, 1.1, 0.65];
+
+/** The King goes first and the Ace last, one behind the other. */
+function RaftCards({ raft, onLeft }: { raft: Raft; onLeft: (id: number) => void }) {
+  const last = raft.cards.length - 1;
+  return (
+    <span className="raft" aria-hidden="true">
+      {raft.cards.map((card, index) => (
+        <span
+          key={card}
+          className="raft-card"
+          style={{ "--i": last - index } as CSSProperties}
+          onAnimationEnd={index === 0 ? () => onLeft(raft.id) : undefined}
+        >
+          <Card card={card} standsFor={index + 1} />
+        </span>
+      ))}
+      {DROPS.map((height, index) => (
+        <svg
+          key={height}
+          className="drop"
+          viewBox="-7 -9 14 19"
+          aria-hidden="true"
+          style={{ "--way": index / (DROPS.length - 1) - 0.5, "--height": height } as CSSProperties}
+        >
+          <path d={DROP} fill={WATER} stroke={DARK} strokeWidth="1.8" />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
 interface BuildPileProps {
   index: number;
   pile: readonly CardId[];
   isTarget: boolean;
   isWrong: boolean;
   isHinted: boolean;
-  /** The last card of a finished sequence while it drifts away. */
-  leaving: { id: number; card: CardId } | null;
+  rafts: readonly Raft[];
   onLeft: (id: number) => void;
   onPress: () => void;
 }
 
 export function BuildPile(props: BuildPileProps) {
-  const { index, pile, isTarget, isWrong, isHinted, leaving, onLeft, onPress } = props;
+  const { index, pile, isTarget, isWrong, isHinted, rafts, onLeft, onPress } = props;
   const t = useTexts();
   const card = top(pile);
   const shown =
@@ -55,22 +137,12 @@ export function BuildPile(props: BuildPileProps) {
         aria-label={t.game.sharedPile(index + 1, shown, nextRank(pile))}
         onClick={onPress}
       >
-        {card === null ? (
-          <CardPlace label="A" />
-        ) : (
-          <Card key={card} card={card} standsFor={hasOpenJoker(pile) ? pile.length : null} />
-        )}
+        {pile.length < 2 && <CardPlace label="A" />}
+        <TopCards pile={pile} isCounted />
       </button>
-      {leaving && (
-        <span
-          className="leaving stack"
-          key={leaving.id}
-          style={depth(13, 2)}
-          onAnimationEnd={() => onLeft(leaving.id)}
-        >
-          <Card card={leaving.card} />
-        </span>
-      )}
+      {rafts.map((raft) => (
+        <RaftCards key={raft.id} raft={raft} onLeft={onLeft} />
+      ))}
     </div>
   );
 }
@@ -127,6 +199,7 @@ export function AuxPile({
 }
 
 interface StockpileProps {
+  player: number;
   topCard: CardId | null;
   count: number;
   touch: Touch;
@@ -139,7 +212,7 @@ interface StockpileProps {
 }
 
 export function Stockpile(props: StockpileProps) {
-  const { topCard, count, touch, isWrong, isHinted, canTuck, onInspect } = props;
+  const { player, topCard, count, touch, isWrong, isHinted, canTuck, onInspect } = props;
   const t = useTexts();
   const source: Source = { zone: "stock" };
   return (
@@ -155,11 +228,12 @@ export function Stockpile(props: StockpileProps) {
         )}
         style={depth(count)}
         data-drop="stock"
+        data-stock={player}
         aria-label={t.game.stockpile(count, topCard === null ? null : rankOf(topCard))}
         onPointerDown={(event) => touch.press(event, source)}
         onClick={props.onPress}
       >
-        {topCard === null ? <CardPlace /> : <Card key={topCard} card={topCard} />}
+        {topCard === null ? <CardPlace /> : <StockCards topCard={topCard} count={count} />}
       </button>
       {canTuck ? (
         <button type="button" className="chip chip-button chip-words" onClick={props.onTuck}>
@@ -173,13 +247,13 @@ export function Stockpile(props: StockpileProps) {
           title={t.game.look}
           onClick={onInspect}
         >
-          {count}
+          <Counter value={count} />
           <Icon name="look" />
         </button>
       ) : (
         count > 0 && (
           <span className="chip" aria-hidden="true">
-            {count}
+            <Counter value={count} />
           </span>
         )
       )}

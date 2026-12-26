@@ -1,14 +1,16 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 import { CODE_LENGTH } from "../../shared/protocol.ts";
 import { Avatar } from "../art/avatar.tsx";
-import { RiverEdge } from "../art/river-edge.tsx";
+import { Water } from "../art/river.tsx";
 import { useTexts } from "../i18n/index.ts";
 import { ApiError, findPublicTable, openPrivateTable } from "../state/api.ts";
+import { closeDialogs } from "../state/motion.ts";
 import { go, readCode, tablePath } from "../state/router.ts";
 import { FIRST_TRAINING, playSolo } from "../state/solo.ts";
 import { preferences } from "../state/store.ts";
 import { Card } from "../ui/card.tsx";
 import { Dialog } from "../ui/dialog.tsx";
+import { Letters } from "../ui/letters.tsx";
 import { ProfileForm } from "../ui/profile-form.tsx";
 import { SoloDialog } from "../ui/solo-dialog.tsx";
 import { TopBar } from "../ui/top-bar.tsx";
@@ -63,17 +65,17 @@ export function HomePage() {
         isHome
         title={
           <button type="button" className="me" onClick={() => setIsEditing(true)}>
-            <Avatar name={profile.avatar} />
+            <Avatar name={profile.avatar} seat="me" />
             <span>{profile.name || t.home.chooseName}</span>
           </button>
         }
       />
       <main>
         <h1 className="wordmark">
-          <span>Thirteen</span> <span>Mississippi</span>
+          <Letters text="Thirteen Mississippi" />
         </h1>
         <div className="river home-river">
-          <RiverEdge side="far" />
+          <Water />
           <div className="home-cards" aria-hidden="true">
             {RANKS.map((index) => (
               <span key={index} style={{ "--i": index } as React.CSSProperties}>
@@ -81,7 +83,6 @@ export function HomePage() {
               </span>
             ))}
           </div>
-          <RiverEdge side="near" />
         </div>
         <div className="home-start">
           <div className="home-about">
@@ -192,12 +193,14 @@ interface NameDialogProps {
 export function NameDialog({ action, onDone, onClose }: NameDialogProps) {
   const t = useTexts();
   const { profile } = preferences.use();
+  const isDone = useRef(false);
   return (
-    <Dialog title={t.home.whoPlays} onClose={onClose}>
+    <Dialog title={t.home.whoPlays} onClose={() => (isDone.current ? onDone() : onClose())}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          onDone();
+          isDone.current = true;
+          void closeDialogs();
         }}
       >
         <ProfileForm asksName />

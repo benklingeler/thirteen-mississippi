@@ -1,0 +1,243 @@
+/*
+ * One page turns into the next. Parts with the same name on both pages travel from their old place
+ * to the new one, everything else fades. state/motion.ts starts it.
+ */
+:root {
+  --settle: cubic-bezier(0.2, 0.75, 0.3, 1);
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --morph: 0.42s;
+}
+
+/* An open dialog lies on top of the page, and named parts would come to lie above it. */
+:root:not(:has(.dialog[open])) {
+  .river,
+  .lobby-invite .code {
+    view-transition-name: river;
+  }
+
+  /* They lie in the river, so they go along with it. */
+  .home-cards {
+    view-transition-name: cards;
+    view-transition-group: nearest;
+  }
+
+  .wordmark,
+  .logo-name {
+    view-transition-name: name;
+  }
+
+  .spinner-large,
+  .turn-wheel[data-anchor] {
+    view-transition-name: wheel;
+  }
+
+  .result {
+    view-transition-name: sheet;
+  }
+
+  .avatar-seat {
+    view-transition-name: var(--seat);
+  }
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--morph);
+  animation-timing-function: var(--settle);
+}
+
+/* The river keeps its color all the way and only changes its shape. */
+::view-transition-old(river),
+::view-transition-new(river) {
+  height: 100%;
+}
+
+/* Two lines turn into one, so the old name goes before the new one comes. */
+::view-transition-old(name) {
+  animation-duration: 0.16s;
+}
+
+::view-transition-new(name) {
+  animation-duration: 0.24s;
+  animation-delay: 0.14s;
+}
+
+/* The current takes the thirteen cards along. */
+::view-transition-old(cards):only-child {
+  animation-name: carried-off;
+  animation-timing-function: ease-in;
+}
+
+/* They come back by themselves, one by one. */
+::view-transition-new(cards):only-child,
+::view-transition-new(sheet):only-child {
+  animation: none;
+}
+
+::view-transition-old(sheet):only-child {
+  animation-name: sink;
+  animation-timing-function: ease-in;
+}
+
+@keyframes carried-off {
+  to {
+    transform: translateX(60vw);
+    opacity: 0;
+  }
+}
+
+/* The shade around the sheet belongs to the same picture, so it has to fade on the way. */
+@keyframes sink {
+  to {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+/* A number that rolls over to the next one. */
+.counter {
+  display: inline-grid;
+  overflow: clip;
+  overflow-clip-margin: 0.05em;
+}
+
+.counter > * {
+  grid-area: 1 / 1;
+  text-align: center;
+}
+
+.counter-before {
+  animation: roll-out 0.4s var(--settle) both;
+}
+
+.counter-now {
+  animation: roll-in 0.4s var(--spring) backwards;
+}
+
+.counter[data-way="down"] {
+  --from: -110%;
+}
+
+.counter[data-way="up"] {
+  --from: 110%;
+}
+
+@keyframes roll-in {
+  from {
+    translate: 0 var(--from);
+  }
+}
+
+@keyframes roll-out {
+  to {
+    translate: 0 calc(var(--from) * -1);
+    opacity: 0;
+  }
+}
+
+.word {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.word + .word {
+  margin-left: 0.28em;
+}
+
+.letter {
+  display: inline-block;
+}
+
+@keyframes pop-up {
+  from {
+    translate: 0 0.7em;
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+
+/* The faces blink and hop. */
+.eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.me .eye,
+.is-turn .eye,
+.is-winner .eye {
+  animation: blink 4.6s infinite;
+}
+
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    transform: none;
+  }
+
+  95% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes hop {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  35% {
+    translate: 0 -24%;
+    rotate: -7deg;
+  }
+
+  60% {
+    translate: 0 0;
+    scale: 1.08 0.9;
+  }
+
+  80% {
+    translate: 0 -7%;
+    rotate: 3deg;
+  }
+}
+
+/* Over the table of a winner */
+.card-rain {
+  position: fixed;
+  z-index: 31;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rain-card {
+  position: absolute;
+  left: var(--left);
+  top: -4rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2.8rem;
+  border: 1px solid var(--card-edge);
+  border-radius: 0.25rem;
+  background: var(--card);
+  color: var(--card-ink);
+  animation: tumble var(--fall) var(--wait) linear both;
+}
+
+.rain-card.card-red {
+  color: var(--card-red);
+}
+
+.rain-card svg {
+  width: 1.125rem;
+}
+
+@keyframes tumble {
+  to {
+    transform: translate(var(--drift), calc(100dvh + 8rem)) rotate(var(--lean))
+      rotate3d(1, 0.6, 0, var(--spin));
+  }
+}
