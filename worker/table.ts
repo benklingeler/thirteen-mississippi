@@ -292,15 +292,20 @@ export class Table extends DurableObject<Env> {
     { turn, move }: Handler<"move">,
   ): Promise<void> {
     // A second tap can arrive after the turn has passed. The newer table is already on its way.
-    if (!table.game || !seat || !isTurnOf(table, seat) || turn !== table.game.turnCount) return;
+    // It is sent again, because the page takes silence for a dead line.
+    if (!table.game || !seat || !isTurnOf(table, seat) || turn !== table.game.turnCount) {
+      return this.sendTable(table, socket, []);
+    }
     seat.missedTurns = 0;
     seat.autopilot = false;
+    let events: GameEvent[];
     try {
-      await this.changed(table, this.advance(table, table.game, move));
+      events = this.advance(table, table.game, move);
     } catch {
       this.notify(socket, "illegal-move");
-      this.sendTable(table, socket, []);
+      return this.sendTable(table, socket, []);
     }
+    await this.changed(table, events);
   }
 
   /** Applies a move and starts the next clock. */
@@ -488,19 +493,27 @@ export class Table extends DurableObject<Env> {
   }
 
   private notify(socket: WebSocket, notice: Notice): void {
-    socket.send(JSON.stringify({ type: "notice", notice } satisfies ServerMessage));
+    this.deliver(socket, { type: "notice", notice });
   }
 
   private send(message: ServerMessage): void {
-    const text = JSON.stringify(message);
-    for (const socket of this.visitors()) socket.send(text);
+    for (const socket of this.visitors()) this.deliver(socket, message);
+  }
+
+  /** A socket that is just closing refuses to send. That must not reach the other players. */
+  private deliver(socket: WebSocket, message: ServerMessage): void {
+    try {
+      socket.send(JSON.stringify(message));
+    } catch {
+      // Its close event follows and marks the seat as away.
+    }
   }
 
   private sendTable(table: TableState, socket: WebSocket, events: GameEvent[]): void {
     const visitor = visitorOf(socket);
     if (!visitor) return;
     const view = tableView(table, visitor.token, this.visitors());
-    socket.send(JSON.stringify({ type: "table", table: view, events } satisfies ServerMessage));
+    this.deliver(socket, { type: "table", table: view, events });
   }
 }
 

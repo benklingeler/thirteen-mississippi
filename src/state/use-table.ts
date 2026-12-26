@@ -47,10 +47,12 @@ export interface Connection {
 type Snapshot = Omit<Connection, "send">;
 
 const EVENTS_KEPT = 80;
-const PING_EVERY_MS = 20_000;
-const PONG_WITHIN_MS = 8_000;
-const REACTION_MS = 2_600;
-const RETRY_MS = [300, 1_000, 2_000, 4_000, 8_000];
+const PING_EVERY_MS = 15_000;
+const ANSWER_WITHIN_MS = 4_000;
+/** A phone between two networks can leave an attempt hanging for minutes. */
+const CONNECT_WITHIN_MS = 6_000;
+export const REACTION_MS = 2_600;
+const RETRY_MS = [200, 600, 1_500, 3_000, 5_000];
 /** Codes after which another try cannot help. */
 const FINAL_STATUS: Record<number, ConnectionStatus> = {
   [CLOSE_NOT_FOUND]: "missing",
@@ -66,16 +68,150 @@ const EMPTY: Snapshot = {
   notice: null,
 };
 
+/** What a move changes for the person who makes it. The same before and after: it never arrived. */
+function ownCards({ game }: TableView): string {
+  return JSON.stringify([game?.turnCount, game?.own, game?.own && game.players[game.own.player]]);
+}
+
+/** Holds the line to one table and mends it by itself for as long as the page is open. */
+class TableLine {
+  private socket: WebSocket | null = null;
+  private attempts = 0;
+  private isClosed = false;
+  private retryTimer = 0;
+  private answerTimer = 0;
+  private readonly pingTimer: number;
+  private table: TableView | null = null;
+  private unanswered: { message: ClientMessage; cards: string } | null = null;
+  /** Written while the line was down. */
+  private readonly waiting: ClientMessage[] = [];
+  private readonly code: string;
+  private readonly onMessage: (message: ServerMessage) => void;
+  private readonly onStatus: (status: ConnectionStatus) => void;
+
+  constructor(
+    code: string,
+    onMessage: (message: ServerMessage) => void,
+    onStatus: (status: ConnectionStatus) => void,
+  ) {
+    this.code = code;
+    this.onMessage = onMessage;
+    this.onStatus = onStatus;
+    this.pingTimer = window.setInterval(this.check, PING_EVERY_MS);
+    document.addEventListener("visibilitychange", this.wake);
+    window.addEventListener("online", this.wake);
+    window.addEventListener("pageshow", this.wake);
+    this.connect();
+  }
+
+  send(message: ClientMessage): void {
+    if (message.type === "move" && this.table) {
+      this.unanswered = { message, cards: ownCards(this.table) };
+    }
+    if (this.socket?.readyState !== WebSocket.OPEN) {
+      if (message.type !== "move" && message.type !== "react") this.waiting.push(message);
+      return;
+    }
+    this.socket.send(JSON.stringify(message));
+    if (message.type === "move") this.expectAnswer();
+  }
+
+  close(): void {
+    this.isClosed = true;
+    window.clearInterval(this.pingTimer);
+    window.clearTimeout(this.retryTimer);
+    window.clearTimeout(this.answerTimer);
+    document.removeEventListener("visibilitychange", this.wake);
+    window.removeEventListener("online", this.wake);
+    window.removeEventListener("pageshow", this.wake);
+    this.socket?.close(1000);
+    this.socket = null;
+  }
+
+  private connect(): void {
+    window.clearTimeout(this.retryTimer);
+    const url = new URL(`/api/tables/${this.code}`, location.href);
+    url.protocol = url.protocol.replace("http", "ws");
+    const socket = new WebSocket(url);
+    this.socket = socket;
+    this.expectAnswer(CONNECT_WITHIN_MS);
+    socket.addEventListener("open", () => {
+      if (this.socket !== socket) return;
+      const profile = withName(preferences.get().profile);
+      const join: ClientMessage = { type: "join", token: playerToken(), profile };
+      socket.send(JSON.stringify(join));
+    });
+    socket.addEventListener("message", ({ data }) => {
+      if (this.socket !== socket) return;
+      window.clearTimeout(this.answerTimer);
+      if (data !== PONG) this.receive(JSON.parse(String(data)));
+    });
+    socket.addEventListener("close", ({ code }) => {
+      if (this.socket !== socket) return;
+      const final = FINAL_STATUS[code];
+      if (final) {
+        this.close();
+        this.onStatus(final);
+      } else {
+        this.reconnect();
+      }
+    });
+  }
+
+  private receive(message: ServerMessage): void {
+    this.onMessage(message);
+    if (message.type !== "table") return;
+    const isBack = this.attempts > 0;
+    this.attempts = 0;
+    this.table = message.table;
+    const { unanswered } = this;
+    this.unanswered = null;
+    if (isBack && unanswered && ownCards(message.table) === unanswered.cards) {
+      this.send(unanswered.message);
+    }
+    for (const waiting of this.waiting.splice(0)) this.send(waiting);
+  }
+
+  private reconnect(): void {
+    // The old socket may still believe it is alive, so it is left behind before it is closed.
+    const old = this.socket;
+    this.socket = null;
+    old?.close();
+    window.clearTimeout(this.answerTimer);
+    if (this.isClosed) return;
+    this.onStatus("lost");
+    const wait = RETRY_MS[Math.min(this.attempts, RETRY_MS.length - 1)];
+    this.attempts++;
+    window.clearTimeout(this.retryTimer);
+    this.retryTimer = window.setTimeout(() => this.connect(), wait);
+  }
+
+  private expectAnswer(within = ANSWER_WITHIN_MS): void {
+    window.clearTimeout(this.answerTimer);
+    this.answerTimer = window.setTimeout(() => this.reconnect(), within);
+  }
+
+  private readonly check = (): void => {
+    if (this.socket?.readyState !== WebSocket.OPEN) return;
+    this.socket.send(PING);
+    this.expectAnswer();
+  };
+
+  /** Back from another app or network: try at once instead of waiting for a timer. */
+  private readonly wake = (): void => {
+    if (this.isClosed || document.visibilityState !== "visible") return;
+    if (this.socket) this.check();
+    else this.connect();
+  };
+}
+
 export function useTable(code: string): Connection {
   const [snapshot, setSnapshot] = useState(EMPTY);
-  const socketRef = useRef<WebSocket | null>(null);
+  const lineRef = useRef<TableLine | null>(null);
 
   useEffect(() => {
     let isActive = true;
-    let attempts = 0;
     let nextId = 1;
-    let retryTimer = 0;
-    let pongTimer = 0;
     const update = (change: (before: Snapshot) => Snapshot) => {
       if (isActive) setSnapshot(change);
     };
@@ -109,82 +245,21 @@ export function useTable(code: string): Connection {
       }
     };
 
-    const connect = () => {
-      window.clearTimeout(retryTimer);
-      const url = new URL(`/api/tables/${code}`, location.href);
-      url.protocol = url.protocol.replace("http", "ws");
-      const socket = new WebSocket(url);
-      socketRef.current = socket;
-      socket.addEventListener("open", () => {
-        attempts = 0;
-        const profile = withName(preferences.get().profile);
-        const join: ClientMessage = { type: "join", token: playerToken(), profile };
-        socket.send(JSON.stringify(join));
-      });
-      socket.addEventListener("message", ({ data }) => {
-        window.clearTimeout(pongTimer);
-        if (data !== PONG) receive(JSON.parse(String(data)));
-      });
-      socket.addEventListener("close", ({ code: closeCode }) => {
-        if (!isActive || socketRef.current !== socket) return;
-        socketRef.current = null;
-        const final = FINAL_STATUS[closeCode];
-        if (final) {
-          update((before) => ({
-            ...before,
-            status: before.status === "removed" ? "removed" : final,
-          }));
-          return;
-        }
-        update((before) => ({ ...before, status: before.table ? "lost" : "connecting" }));
-        retryTimer = window.setTimeout(connect, RETRY_MS[Math.min(attempts, RETRY_MS.length - 1)]);
-        attempts++;
-      });
-    };
-
-    const ping = () => {
-      const socket = socketRef.current;
-      if (socket?.readyState !== WebSocket.OPEN) return;
-      socket.send(PING);
-      window.clearTimeout(pongTimer);
-      pongTimer = window.setTimeout(() => {
-        // The phone changed networks: this socket will never report its own end.
-        if (socketRef.current !== socket) return;
-        socketRef.current = null;
-        socket.close();
-        update((before) => ({ ...before, status: "lost" }));
-        connect();
-      }, PONG_WITHIN_MS);
-    };
-
-    /** Back from another app or tab: check the line at once instead of waiting for the timer. */
-    const wake = () => {
-      if (document.visibilityState !== "visible") return;
-      if (socketRef.current) ping();
-      else if (retryTimer) connect();
-    };
-
-    connect();
-    const pingTimer = window.setInterval(ping, PING_EVERY_MS);
-    document.addEventListener("visibilitychange", wake);
-    window.addEventListener("online", wake);
+    const line = new TableLine(code, receive, (status) =>
+      update((before) => {
+        if (before.status === "removed") return before;
+        return { ...before, status: status === "lost" && !before.table ? "connecting" : status };
+      }),
+    );
+    lineRef.current = line;
     return () => {
       isActive = false;
-      window.clearInterval(pingTimer);
-      window.clearTimeout(retryTimer);
-      window.clearTimeout(pongTimer);
-      document.removeEventListener("visibilitychange", wake);
-      window.removeEventListener("online", wake);
-      socketRef.current?.close(1000);
-      socketRef.current = null;
+      line.close();
+      lineRef.current = null;
     };
   }, [code]);
 
-  const send = useCallback((message: ClientMessage) => {
-    if (socketRef.current?.readyState === WebSocket.OPEN) {
-      socketRef.current.send(JSON.stringify(message));
-    }
-  }, []);
+  const send = useCallback((message: ClientMessage) => lineRef.current?.send(message), []);
 
   return { ...snapshot, send };
 }

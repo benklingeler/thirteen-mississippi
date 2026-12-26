@@ -167,6 +167,41 @@ describe("a game", () => {
     });
   });
 
+  it("answers a move that comes too late with the table as it is now", async () => {
+    const { players } = await startedTable();
+    const [active, waiting] = activeAndWaiting(players);
+    const late = anyMove(active);
+    waiting.table = null;
+    waiting.send({ ...late, turn: late.turn - 1 });
+    const { game } = await waiting.sees(({ phase }) => phase === "playing");
+    expect(game?.turnCount).toBe(late.turn);
+    expect(waiting.notices).toEqual([]);
+  });
+
+  it("goes on for everybody else while one line is breaking", async () => {
+    const { code, players } = await startedTable();
+    const [active, waiting] = activeAndWaiting(players);
+    await runInDurableObject(stubOf(code), (instance) => {
+      // biome-ignore lint/suspicious/noExplicitAny: the test reaches into private state on purpose
+      const table = instance as any;
+      const [broken] = table.socketsOf(waiting.token) as WebSocket[];
+      const [intact] = table.socketsOf(active.token) as WebSocket[];
+      // The runtime can still list a socket that is about to close, but it refuses to send.
+      const closing = {
+        deserializeAttachment: () => broken?.deserializeAttachment(),
+        send: () => {
+          throw new TypeError("Can't call WebSocket send() after close().");
+        },
+      };
+      table.ctx.getWebSockets = () => [closing, intact];
+    });
+    const turn = active.table?.game?.turnCount as number;
+    const card = active.table?.game?.own?.hand[0] as number;
+    active.send({ type: "move", turn, move: { type: "discard", card, to: { zone: "stock" } } });
+    await active.sees(({ game }) => game?.turnCount === turn + 1);
+    expect(active.notices).toEqual([]);
+  });
+
   it("survives losing its memory and takes a returning player back", async () => {
     const { code, players } = await startedTable();
     const [host, guest] = players;
