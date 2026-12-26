@@ -7,7 +7,7 @@ export function TurnWheel({ endsAt }: { endsAt: number | null }) {
   const seconds = useSecondsLeft(endsAt);
   const isCounting = seconds !== null && seconds <= KING;
   return (
-    <span className={`turn-wheel${isCounting ? " is-counting" : ""}`}>
+    <span className={`turn-wheel${isCounting ? " is-counting" : ""}`} data-anchor="wheel">
       <Wheel paddles={isCounting ? seconds : KING} />
     </span>
   );

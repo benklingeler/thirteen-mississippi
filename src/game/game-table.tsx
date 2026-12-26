@@ -14,17 +14,18 @@ import {
 } from "../../shared/engine.ts";
 import type { Reaction } from "../../shared/protocol.ts";
 import { type GameView, isStockPlayable, ownBench } from "../../shared/view.ts";
-import { RiverEdge } from "../art/river-edge.tsx";
+import { Water } from "../art/river.tsx";
 import { useTexts } from "../i18n/index.ts";
 import { playSound, vibrate } from "../state/sound.ts";
 import { preferences } from "../state/store.ts";
 import { useSecondsLeft } from "../state/use-seconds-left.ts";
 import type { TableEvent } from "../state/use-table.ts";
+import { CardBack } from "../ui/card.tsx";
 import { ReactionBubble } from "../ui/reactions.tsx";
 import type { Hint } from "./coach.tsx";
 import { useFlights } from "./flights.ts";
 import { Opponent, type SeatInfo } from "./opponent.tsx";
-import { AuxPile, BuildPile, DrawPile, Hand, Stockpile, type Touch } from "./piles.tsx";
+import { AuxPile, BuildPile, DrawPile, Hand, type Raft, Stockpile, type Touch } from "./piles.tsx";
 import { TurnWheel } from "./turn-wheel.tsx";
 import { useDrag } from "./use-drag.ts";
 import { discardProblemText, eventText, playProblemText } from "./words.ts";
@@ -56,14 +57,41 @@ function isSame(a: Source | null, b: Source | null): boolean {
   return a.zone === "stock" || a.pile === (b as typeof a).pile;
 }
 
-/** Events that arrived since the last render that saw them. */
-function useNewEvents(events: readonly TableEvent[]): readonly TableEvent[] {
-  const seen = useRef(events.at(-1)?.id ?? 0);
-  const fresh = events.filter(({ id }) => id > seen.current);
-  useEffect(() => {
-    seen.current = events.at(-1)?.id ?? seen.current;
-  }, [events]);
-  return fresh;
+/**
+ * Finished piles leave the table in the same moment as their last card arrives, so they are found
+ * by playing the new events on the piles of the last render.
+ */
+function finishedPiles(
+  builds: readonly (readonly CardId[])[],
+  events: readonly TableEvent[],
+): Raft[] {
+  const piles = builds.map((pile) => [...pile]);
+  const rafts: Raft[] = [];
+  for (const { id, event } of events) {
+    if (event.type === "play") {
+      piles[event.to]?.push(event.card);
+    } else if (event.type === "complete") {
+      rafts.push({ id, pile: event.pile, cards: piles[event.pile] ?? [] });
+      piles[event.pile] = [];
+    }
+  }
+  return rafts;
+}
+
+/** The finished piles that still float away. */
+function useRafts(view: GameView, events: readonly TableEvent[]) {
+  const last = events.at(-1)?.id ?? 0;
+  const [seen, setSeen] = useState({ last, builds: view.builds });
+  const [rafts, setRafts] = useState<readonly Raft[]>([]);
+  if (seen.last !== last || seen.builds !== view.builds) {
+    const fresh = events.filter(({ id }) => id > seen.last);
+    const isDeal = fresh.some(({ event }) => event.type === "deal");
+    const finished = isDeal ? [] : finishedPiles(seen.builds, fresh);
+    setSeen({ last, builds: view.builds });
+    if (finished.length > 0) setRafts([...rafts, ...finished]);
+  }
+  const forget = (id: number) => setRafts((before) => before.filter((raft) => raft.id !== id));
+  return { rafts, forget };
 }
 
 export function GameTable(props: GameTableProps) {
@@ -74,9 +102,9 @@ export function GameTable(props: GameTableProps) {
   const [selected, setSelected] = useState<Source | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [unconfirmed, setUnconfirmed] = useState<Move | null>(null);
-  const [leaving, setLeaving] = useState<{ id: number; pile: number; card: CardId }[]>([]);
-  const newEvents = useNewEvents(events);
-  const settleDrop = useFlights(rootRef, newEvents);
+  const skyRef = useRef<HTMLDivElement>(null);
+  const { rafts, forget } = useRafts(view, events);
+  const settleDrop = useFlights(rootRef, skyRef, events);
 
   const own = view.own;
   const bench = useMemo(() => ownBench(view), [view]);
@@ -109,17 +137,10 @@ export function GameTable(props: GameTableProps) {
   useEffect(() => {
     const fresh = events.filter(({ id }) => id > lastHandled.current);
     lastHandled.current = events.at(-1)?.id ?? lastHandled.current;
-    let lastPlayed: CardId | null = null;
-    for (const { id, event } of fresh) {
-      if (event.type === "play") {
-        lastPlayed = event.card;
-        playSound("card");
-      } else if (event.type === "discard") {
+    for (const { event } of fresh) {
+      if (event.type === "play" || event.type === "discard") {
         playSound("card");
       } else if (event.type === "complete") {
-        const joker = previousTops.current[event.pile] ?? null;
-        const card = lastPlayed ?? joker;
-        if (card !== null) setLeaving((before) => [...before, { id, pile: event.pile, card }]);
         playSound("splash");
       } else if (event.type === "turn" && event.player === own?.player) {
         playSound("turn");
@@ -127,12 +148,6 @@ export function GameTable(props: GameTableProps) {
       }
     }
   }, [events, own?.player]);
-
-  /** The top cards one render ago: a joker as King leaves before its Ace is announced. */
-  const previousTops = useRef<(CardId | null)[]>([]);
-  useEffect(() => {
-    previousTops.current = view.builds.map((pile) => pile.at(-1) ?? null);
-  }, [view.builds]);
 
   const refuse = useCallback((place: string, text: string) => {
     setProblem({ id: performance.now(), place, text });
@@ -279,7 +294,7 @@ export function GameTable(props: GameTableProps) {
       </section>
 
       <section className="river" aria-label={t.game.river}>
-        <RiverEdge side="far" />
+        <Water />
         <div className="row">
           {view.builds.map((pile, index) => (
             <BuildPile
@@ -290,14 +305,13 @@ export function GameTable(props: GameTableProps) {
               isTarget={isBuildTarget(index)}
               isWrong={problem?.place === `build-${index}`}
               isHinted={isHintedPlace(`build-${index}`)}
-              leaving={leaving.find((left) => left.pile === index) ?? null}
-              onLeft={(id) => setLeaving((before) => before.filter((left) => left.id !== id))}
+              rafts={rafts.filter((raft) => raft.pile === index)}
+              onLeft={forget}
               onPress={() => pressPlace(`build-${index}`)}
             />
           ))}
           <DrawPile count={view.drawCount} />
         </div>
-        <RiverEdge side="near" />
       </section>
 
       {ownCards && own && bench && (
@@ -319,6 +333,7 @@ export function GameTable(props: GameTableProps) {
               />
             ))}
             <Stockpile
+              player={own.player}
               topCard={ownCards.stockTop}
               count={ownCards.stockCount}
               touch={touch}
@@ -357,7 +372,7 @@ export function GameTable(props: GameTableProps) {
                 {problem ? (
                   <p key={problem.id}>{problem.text}</p>
                 ) : message ? (
-                  <p>{message}</p>
+                  <p key={typeof message === "string" ? message : undefined}>{message}</p>
                 ) : (
                   <StatusText
                     view={view}
@@ -386,6 +401,9 @@ export function GameTable(props: GameTableProps) {
           <StatusText view={view} seats={seats} events={events} isMyTurn={false} endsAt={endsAt} />
         </div>
       )}
+      <div className="sky" ref={skyRef} aria-hidden="true">
+        <CardBack />
+      </div>
     </div>
   );
 }
@@ -417,7 +435,13 @@ function StatusText({ view, seats, events, isMyTurn, endsAt }: StatusTextProps) 
   }, [isMyTurn, isCounting, seconds]);
 
   if (isMyTurn) {
-    if (isCounting) return <p className="count">{t.countWord(seconds)}</p>;
+    if (isCounting) {
+      return (
+        <p key={seconds} className="count">
+          {t.countWord(seconds)}
+        </p>
+      );
+    }
     const open = view.builds.find(hasOpenJoker);
     if (open) return <p key="joker">{t.game.coverJoker(nextRank(open))}</p>;
     return <p key="turn">{t.game.yourTurn}</p>;

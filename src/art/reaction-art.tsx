@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import type { Reaction } from "../../shared/protocol.ts";
 
-const DARK = "#14312c";
+export const DARK = "#14312c";
 const SKIN = "#ffcf4d";
-const WATER = "#8fd3ea";
+export const WATER = "#8fd3ea";
 const FOAM = "#e6f7fc";
 const RED = "#e2473a";
 
@@ -17,7 +17,8 @@ const line = {
 
 const HEART = "M24 41C10 31 5 24 5 16.500 5 10.500 9.500 7 14 7c4 0 7.500 2 10 6 2.500-4 6-6 10-6 ";
 const HEART_END = "4.500 0 9 3.500 9 9.500C43 24 38 31 24 41Z";
-const DROP = "M0-7C3-2.500 5 0 5 3A5 5 0 0 1-5 3C-5 0-3-2.500 0-7Z";
+/** Around the origin, 10 wide and 15 high. */
+export const DROP = "M0-7C3-2.500 5 0 5 3A5 5 0 0 1-5 3C-5 0-3-2.500 0-7Z";
 
 function Face({ children }: { children: ReactNode }) {
   return (

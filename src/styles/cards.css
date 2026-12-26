@@ -17,7 +17,43 @@
   line-height: 1;
   user-select: none;
   -webkit-user-select: none;
-  transform-origin: top left;
+}
+
+/*
+ * The back of every card, which only shows while the card turns over in the air. The wheel is
+ * drawn with gradients: thirteen paddles, cut into a ring.
+ */
+.card::after {
+  --back: var(--card-back);
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: calc(var(--cw) * 0.05) solid var(--card);
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      closest-side,
+      #fff 15%,
+      var(--back) 16% 44%,
+      #fff 45% 62%,
+      transparent 63% 96%,
+      var(--back) 97%
+    )
+    center / 56% 40% no-repeat,
+    repeating-conic-gradient(from -7deg, #fff 0 14deg, var(--back) 14deg calc(360deg / 13)) center /
+    56% 40% no-repeat,
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.4) 0 1px, transparent 1px 12%),
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.4) 0 1px, transparent 1px 12%),
+    var(--back);
+  box-shadow: 0 0 0 1px var(--card-edge);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The top card and the one below lie in the same place. */
+.layer {
+  position: absolute;
+  inset: 0;
 }
 
 .print::before {

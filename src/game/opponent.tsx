@@ -5,9 +5,10 @@ import type { Avatar as AvatarName, Reaction } from "../../shared/protocol.ts";
 import type { PlayerView } from "../../shared/view.ts";
 import { Avatar } from "../art/avatar.tsx";
 import { useTexts } from "../i18n/index.ts";
-import { Card, CardPlace } from "../ui/card.tsx";
+import { CardPlace } from "../ui/card.tsx";
+import { Counter } from "../ui/counter.tsx";
 import { ReactionBubble } from "../ui/reactions.tsx";
-import { depth } from "./piles.tsx";
+import { depth, StockCards, TopCards } from "./piles.tsx";
 import { TurnWheel } from "./turn-wheel.tsx";
 
 /** How a player is shown: the table knows only numbers. */
@@ -48,8 +49,9 @@ export function Opponent({ player, seat, cards, isTurn, endsAt, reaction }: Oppo
   const state = !seat.connected ? t.game.away : seat.autopilot ? t.game.autopilot : null;
   return (
     <article className={`opponent${isTurn ? " is-turn" : ""}`} aria-label={seat.name}>
+      <span className="turn-light" data-anchor={isTurn ? "light" : undefined} />
       <header>
-        <Avatar name={seat.avatar} />
+        <Avatar name={seat.avatar} seat={player} />
         <span className="opponent-name">
           <strong title={seat.name}>{seat.name}</strong>
           <span className="opponent-held">
@@ -62,15 +64,15 @@ export function Opponent({ player, seat, cards, isTurn, endsAt, reaction }: Oppo
         <ReactionBubble reaction={reaction} />
       </header>
       <div className="opponent-cards">
-        <span className="opponent-stock stack" style={depth(cards.stockCount)}>
+        <span className="opponent-stock stack" style={depth(cards.stockCount)} data-stock={player}>
           {cards.stockTop === null ? (
             <CardPlace small />
           ) : (
-            <Card key={cards.stockTop} card={cards.stockTop} small />
+            <StockCards topCard={cards.stockTop} count={cards.stockCount} small />
           )}
           {cards.stockCount > 0 && (
             <span className="chip" aria-hidden="true">
-              {cards.stockCount}
+              <Counter value={cards.stockCount} />
             </span>
           )}
           <span className="visually-hidden">
@@ -84,15 +86,12 @@ export function Opponent({ player, seat, cards, isTurn, endsAt, reaction }: Oppo
             return (
               // biome-ignore lint/suspicious/noArrayIndexKey: a side pile is its place
               <li key={index} className="stack" style={depth(pile.length)}>
-                {card === null ? (
-                  <CardPlace small />
-                ) : (
-                  <>
-                    <Card key={card} card={card} small />
-                    <span className="visually-hidden">
-                      {t.game.sideContents(pile.length, rankOf(card))}
-                    </span>
-                  </>
+                {pile.length < 2 && <CardPlace small />}
+                <TopCards pile={pile} small />
+                {card !== null && (
+                  <span className="visually-hidden">
+                    {t.game.sideContents(pile.length, rankOf(card))}
+                  </span>
                 )}
               </li>
             );
