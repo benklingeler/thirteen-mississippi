@@ -11,6 +11,14 @@ interface CardProps {
   small?: boolean;
 }
 
+/**
+ * Letters drawn by the style sheet: a translator that rewrites the page cannot reach them. Screen
+ * readers skip them too, so whoever shows a card also names it.
+ */
+function Print({ text, className }: { text: string; className: string }) {
+  return <span className={`print ${className}`} data-text={text} />;
+}
+
 export function Card({ card, standsFor = null, small = false }: CardProps) {
   const { rankLabel } = useTexts();
   const size = small ? " card-small" : "";
@@ -18,16 +26,21 @@ export function Card({ card, standsFor = null, small = false }: CardProps) {
     return (
       <span className={`card card-joker${size}`} data-card={card}>
         <Jester className="card-jester" />
-        {!small && <span className="card-word">JOKER</span>}
-        {standsFor !== null && <span className="card-as">{rankLabel(standsFor)}</span>}
+        {!small && <Print className="card-word" text="JOKER" />}
+        {standsFor !== null && <Print className="card-as" text={rankLabel(standsFor)} />}
       </span>
     );
   }
   const rank = rankOf(card);
   const suit = suitOf(card);
+  const isTen = rank === 10;
   const corner = (
     <>
-      <span className={`card-rank${rank === 10 ? " is-wide" : ""}`}>{rankLabel(rank)}</span>
+      {/* The zero of the typeface has a slash, which no playing card has. Its O is a plain one. */}
+      <Print
+        className={`card-rank${isTen ? " is-wide" : ""}`}
+        text={isTen ? "1O" : rankLabel(rank)}
+      />
       <Suit suit={suit} className="card-suit" />
     </>
   );
@@ -62,6 +75,10 @@ export function CardBack() {
 }
 
 /** The free place of a pile. */
-export function CardPlace({ label }: { label?: string }) {
-  return <span className="card card-place">{label}</span>;
+export function CardPlace({ label, small = false }: { label?: string; small?: boolean }) {
+  return (
+    <span className={`card card-place${small ? " card-small" : ""}`}>
+      {label && <Print className="card-place-label" text={label} />}
+    </span>
+  );
 }

@@ -1,6 +1,7 @@
-import type { PointerEvent, ReactNode } from "react";
-import { type CardId, isJoker, KING, rankOf } from "../../shared/cards.ts";
+import type { CSSProperties, PointerEvent } from "react";
+import { type CardId, isJoker, rankOf } from "../../shared/cards.ts";
 import { hasOpenJoker, nextRank, type Source, top } from "../../shared/engine.ts";
+import { Icon } from "../art/icon.tsx";
 import { useTexts } from "../i18n/index.ts";
 import { Card, CardBack, CardPlace } from "../ui/card.tsx";
 
@@ -8,6 +9,12 @@ import { Card, CardBack, CardPlace } from "../ui/card.tsx";
 export interface Touch {
   press: (event: PointerEvent<HTMLElement>, source: Source) => void;
   isSelected: (source: Source) => boolean;
+}
+
+/** The cards below show as edges, so a pile looks as high as it is. */
+export function depth(count: number, cardsPerEdge = 1): CSSProperties {
+  const edges = Math.max(0, Math.min(8, Math.ceil((count - 1) / cardsPerEdge)));
+  return { "--depth": edges } as CSSProperties;
 }
 
 interface BuildPileProps {
@@ -22,13 +29,10 @@ interface BuildPileProps {
   onPress: () => void;
 }
 
-const RANKS = Array.from({ length: KING }, (_, index) => index + 1);
-
 export function BuildPile(props: BuildPileProps) {
   const { index, pile, isTarget, isWrong, isHinted, leaving, onLeft, onPress } = props;
   const t = useTexts();
   const card = top(pile);
-  const needed = nextRank(pile);
   const shown =
     card === null
       ? t.game.empty
@@ -41,12 +45,14 @@ export function BuildPile(props: BuildPileProps) {
         type="button"
         className={classes(
           "pile",
+          "stack",
           isTarget && "is-target",
           isWrong && "is-wrong",
           isHinted && "is-hinted",
         )}
+        style={depth(pile.length, 2)}
         data-drop={`build-${index}`}
-        aria-label={t.game.sharedPile(index + 1, shown, needed)}
+        aria-label={t.game.sharedPile(index + 1, shown, nextRank(pile))}
         onClick={onPress}
       >
         {card === null ? (
@@ -55,18 +61,14 @@ export function BuildPile(props: BuildPileProps) {
           <Card key={card} card={card} standsFor={hasOpenJoker(pile) ? pile.length : null} />
         )}
       </button>
-      <span className="gauge" aria-hidden="true">
-        {RANKS.map((rank) => (
-          <i key={rank} className={rank <= pile.length ? "is-full" : ""} />
-        ))}
-      </span>
-      <span className="pile-label" aria-hidden="true">
-        {t.game.next(needed)}
-      </span>
       {leaving && (
-        <span className="leaving" key={leaving.id} onAnimationEnd={() => onLeft(leaving.id)}>
+        <span
+          className="leaving stack"
+          key={leaving.id}
+          style={depth(13, 2)}
+          onAnimationEnd={() => onLeft(leaving.id)}
+        >
           <Card card={leaving.card} />
-          <b>{t.countWord(KING)}!</b>
         </span>
       )}
     </div>
@@ -99,33 +101,28 @@ export function AuxPile({
   const source: Source = { zone: "aux", pile: index };
   const contents = card === null ? t.game.empty : t.game.sideContents(pile.length, rankOf(card));
   return (
-    <div className="aux">
-      <button
-        type="button"
-        className={classes(
-          "pile",
-          touch.isSelected(source) && "is-selected",
-          isTarget && "is-discard",
-          isWrong && "is-wrong",
-          isHinted && "is-hinted",
-        )}
-        data-drop={`aux-${index}`}
-        aria-label={t.game.sidePile(index + 1, contents)}
-        onPointerDown={(event) => touch.press(event, source)}
-        onClick={onPress}
-      >
-        <CardPlace />
-        {pile.slice(-FAN_LIMIT).map((shown, position) => (
-          <span key={shown} className="fanned" style={{ top: `calc(var(--fan) * ${position})` }}>
-            <Card card={shown} />
-          </span>
-        ))}
-        {isTarget && <span className="end-tag">{t.game.endHere}</span>}
-      </button>
-      <span className="pile-label" aria-hidden="true">
-        {pile.length > 1 ? t.game.cards(pile.length) : ""}
-      </span>
-    </div>
+    <button
+      type="button"
+      className={classes(
+        "pile",
+        "aux",
+        touch.isSelected(source) && "is-selected",
+        isTarget && "is-discard",
+        isWrong && "is-wrong",
+        isHinted && "is-hinted",
+      )}
+      data-drop={`aux-${index}`}
+      aria-label={t.game.sidePile(index + 1, contents)}
+      onPointerDown={(event) => touch.press(event, source)}
+      onClick={onPress}
+    >
+      <CardPlace />
+      {pile.slice(-FAN_LIMIT).map((shown, position) => (
+        <span key={shown} className="fanned" style={{ top: `calc(var(--fan) * ${position})` }}>
+          <Card card={shown} />
+        </span>
+      ))}
+    </button>
   );
 }
 
@@ -133,7 +130,6 @@ interface StockpileProps {
   topCard: CardId | null;
   count: number;
   touch: Touch;
-  isPlayable: boolean;
   isWrong: boolean;
   isHinted: boolean;
   canTuck: boolean;
@@ -143,7 +139,7 @@ interface StockpileProps {
 }
 
 export function Stockpile(props: StockpileProps) {
-  const { topCard, count, touch, isPlayable, isWrong, isHinted, canTuck } = props;
+  const { topCard, count, touch, isWrong, isHinted, canTuck, onInspect } = props;
   const t = useTexts();
   const source: Source = { zone: "stock" };
   return (
@@ -152,13 +148,12 @@ export function Stockpile(props: StockpileProps) {
         type="button"
         className={classes(
           "pile",
-          "stock-pile",
+          "stack",
           touch.isSelected(source) && "is-selected",
-          isPlayable && "is-playable",
           isWrong && "is-wrong",
           isHinted && "is-hinted",
         )}
-        style={{ "--depth": Math.min(count - 1, 8) } as React.CSSProperties}
+        style={depth(count)}
         data-drop="stock"
         aria-label={t.game.stockpile(count, topCard === null ? null : rankOf(topCard))}
         onPointerDown={(event) => touch.press(event, source)}
@@ -167,35 +162,39 @@ export function Stockpile(props: StockpileProps) {
         {topCard === null ? <CardPlace /> : <Card key={topCard} card={topCard} />}
       </button>
       {canTuck ? (
-        <button type="button" className="tuck" onClick={props.onTuck}>
+        <button type="button" className="chip chip-button" onClick={props.onTuck}>
           {t.game.tuck}
         </button>
+      ) : onInspect ? (
+        <button
+          type="button"
+          className="chip chip-button"
+          aria-label={t.game.look}
+          title={t.game.look}
+          onClick={onInspect}
+        >
+          {count}
+          <Icon name="look" />
+        </button>
       ) : (
-        <span className="pile-label stock-label">
-          <b>{count}</b> {t.common.left}
-          {props.onInspect && (
-            <button type="button" className="text-button" onClick={props.onInspect}>
-              {t.game.look}
-            </button>
-          )}
-        </span>
+        count > 0 && (
+          <span className="chip" aria-hidden="true">
+            {count}
+          </span>
+        )
       )}
     </div>
   );
 }
 
+/** One edge for every eight cards: the full deck looks full, the last cards look few. */
 export function DrawPile({ count }: { count: number }) {
   const t = useTexts();
   return (
-    <div className="draw">
-      <span className="pile" data-anchor="draw">
-        {count > 0 ? <CardBack /> : <CardPlace />}
-      </span>
-      <span className="pile-label">
-        <span className="visually-hidden">{t.game.deck}: </span>
-        {count}
-      </span>
-    </div>
+    <span className="pile stack" style={depth(count, 8)} data-anchor="draw">
+      <span className="visually-hidden">{`${t.game.deck}: ${count}`}</span>
+      {count > 0 ? <CardBack /> : <CardPlace />}
+    </span>
   );
 }
 
@@ -204,7 +203,6 @@ interface HandProps {
   touch: Touch;
   hinted: CardId | null;
   onPress: (card: CardId) => void;
-  children?: ReactNode;
 }
 
 export function Hand({ cards, touch, hinted, onPress }: HandProps) {

@@ -40,6 +40,8 @@ export function TablePage({ code }: { code: string }) {
 }
 
 const DEALING_MS = 5_000;
+/** Most gaps end sooner, and a move made in them is sent again. Nobody has to know. */
+const SHORT_GAP_MS = 1_500;
 
 type Panel = "chat" | "react" | "leave" | "stock";
 
@@ -116,6 +118,13 @@ function ConnectedTable({ code }: { code: string }) {
     send({ type: "leave" });
     go("/");
   };
+
+  const [isOffline, setIsOffline] = useState(false);
+  useEffect(() => {
+    if (status !== "lost") return setIsOffline(false);
+    const timer = window.setTimeout(() => setIsOffline(true), SHORT_GAP_MS);
+    return () => window.clearTimeout(timer);
+  }, [status]);
 
   const isAutopilot =
     you !== null && table?.phase === "playing" && table.seats[you]?.autopilot === true;
@@ -215,14 +224,15 @@ function ConnectedTable({ code }: { code: string }) {
         </button>
       </TopBar>
 
-      {status === "lost" && (
-        <p className="banner" role="alert">
-          <Wheel className="spinner" /> {t.table.lost}
+      {isOffline && (
+        <p className="offline" role="status">
+          <Wheel className="spinner" />
+          <span>{t.table.lost}</span>
         </p>
       )}
       {isAutopilot && status === "open" && (
         <p className="banner">
-          {t.table.autopilot}
+          <span>{t.table.autopilot}</span>
           <button
             type="button"
             className="button button-small"
@@ -244,7 +254,7 @@ function ConnectedTable({ code }: { code: string }) {
           seats={table.seats}
           events={events}
           endsAt={table.turnMsLeft === null ? null : receivedAt + table.turnMsLeft}
-          isLocked={status !== "open" || isAutopilot}
+          isLocked={isOffline || isAutopilot}
           isCoached={isCoached && isSeated}
           hint={advice && hintOf(advice.move)}
           message={advice && <CoachText view={table.game} seats={table.seats} advice={advice} />}

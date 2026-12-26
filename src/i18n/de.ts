@@ -58,7 +58,6 @@ export const de: Texts = {
     guest: "Gast",
     you: "Du",
     about: (topic) => `Hilfe: ${topic}`,
-    left: "übrig",
   },
 
   crash: {
@@ -195,7 +194,7 @@ export const de: Texts = {
     leave: "Tisch verlassen",
     coachOn: "Coach einschalten",
     coachOff: "Coach ausschalten",
-    lost: "Verbindung verloren. Neuer Versuch läuft.",
+    lost: "Verbinde neu",
     autopilot: "Der Tisch spielt gerade für dich.",
     resume: "Wieder übernehmen",
     notices: {
@@ -239,12 +238,9 @@ export const de: Texts = {
       `Gemeinsamer Stapel ${pile}: ${shown}, braucht ${aRank(needed)}`,
     empty: "leer",
     jokerAs: (rank) => `Joker als ${rankName(rank)}`,
-    next: (rank) => `Jetzt ${rankLabel(rank)}`,
     sidePile: (pile, contents) => `Dein Seitenstapel ${pile}: ${contents}`,
     sideContents: (count, rank) => `${plural(count, "Karte", "Karten")}, oben ${rankName(rank)}`,
-    cards: (count) => plural(count, "Karte", "Karten"),
     endTurn: "Zug beenden",
-    endHere: "Ablegen",
     stockpile: (count, rank) =>
       `Dein Vorrat: ${count} übrig${rank === null ? "" : `, oben ${rankName(rank)}`}`,
     tuck: "Drunter",
@@ -254,15 +250,12 @@ export const de: Texts = {
     away: "nicht da",
     autopilot: "Autopilot",
     sidePiles: "Seitenstapel",
-    ofRank: (count, rank) => `${count} mal ${rankName(rank)}`,
     onlyHand: "Nur eine Handkarte kann deinen Zug beenden.",
     chooseFirst: "Wähle zuerst eine Karte.",
     stockWarning: "Deine Vorratskarte passt noch.",
     keepPlaying: "Weiterspielen",
     coverJoker: (rank) => `Decke deinen Joker ab: Er braucht ${aRank(rank)}.`,
-    withSelection: "Spiele sie in den Fluss, oder beende unten deinen Zug damit.",
-    yourTurn: "Du bist dran.",
-    yourTurnLong: "Du bist dran. Spiele, was passt, und lege zum Schluss eine Handkarte ab.",
+    yourTurn: "Du bist dran",
     somebody: "Jemand",
     starts: (name) => (name === null ? "Du fängst an." : `${name} fängt an.`),
     problems: (problem, card, needed, pile) => {

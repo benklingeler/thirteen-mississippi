@@ -77,7 +77,6 @@ export const tr: Texts = {
     guest: "Misafir",
     you: "Sen",
     about: (topic) => `Yardım: ${topic}`,
-    left: "kaldı",
   },
 
   crash: {
@@ -212,7 +211,7 @@ export const tr: Texts = {
     leave: "Masadan ayrıl",
     coachOn: "Koçu aç",
     coachOff: "Koçu kapat",
-    lost: "Bağlantı koptu. Yeniden deneniyor.",
+    lost: "Yeniden bağlanıyor",
     autopilot: "Masa şu an senin yerine oynuyor.",
     resume: "Oyuna dön",
     notices: {
@@ -255,12 +254,9 @@ export const tr: Texts = {
       `${pile}. ortak yığın: ${shown}, sırada ${rankName(needed)}`,
     empty: "boş",
     jokerAs: (rank) => `${rankName(rank)} yerine joker`,
-    next: (rank) => `Şimdi ${rankLabel(rank)}`,
     sidePile: (pile, contents) => `${pile}. yan yığının: ${contents}`,
     sideContents: (count, rank) => `${count} kart, en üstte ${rankName(rank)}`,
-    cards: (count) => `${count} kart`,
     endTurn: "Turu bitir",
-    endHere: "Bitir",
     stockpile: (count, rank) =>
       `Stoğun: ${count} kart kaldı${rank === null ? "" : `, en üstte ${rankName(rank)}`}`,
     tuck: "Alta koy",
@@ -270,15 +266,12 @@ export const tr: Texts = {
     away: "uzakta",
     autopilot: "otomatik",
     sidePiles: "Yan yığınlar",
-    ofRank: (count, rank) => `${count} tane ${rankName(rank)}`,
     onlyHand: "Turu yalnızca elindeki bir kart bitirebilir.",
     chooseFirst: "Önce bir kart seç.",
     stockWarning: "Stoğundaki kart hâlâ oynanabilir.",
     keepPlaying: "Oynamaya devam et",
     coverJoker: (rank) => `Devam etmek için jokerini ört. Sana ${rankName(rank)} lazım.`,
-    withSelection: "Nehirdeki bir yığına oyna ya da aşağıda bu kartla turu bitir.",
-    yourTurn: "Sıra sende.",
-    yourTurnLong: "Sıra sende. Oynayabildiklerini oyna, sonra elinden bir kart bırakıp turu bitir.",
+    yourTurn: "Sıra sende",
     somebody: "Biri",
     starts: (name) => (name === null ? "Sen başlıyorsun." : `${name} başlıyor.`),
     problems: (problem, card, needed, pile) => {

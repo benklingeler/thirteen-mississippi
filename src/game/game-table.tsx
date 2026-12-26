@@ -4,6 +4,7 @@ import {
   type Bench,
   type DiscardTarget,
   discardProblem,
+  type GameEvent,
   hasOpenJoker,
   type Move,
   nextRank,
@@ -300,7 +301,7 @@ export function GameTable(props: GameTableProps) {
       </section>
 
       {ownCards && own && bench && (
-        <section className="near-bank" aria-label={t.game.yours}>
+        <section className={`near-bank${isMyTurn ? " is-turn" : ""}`} aria-label={t.game.yours}>
           <div className="row">
             {ownCards.aux.map((pile, index) => (
               <AuxPile
@@ -321,7 +322,6 @@ export function GameTable(props: GameTableProps) {
               topCard={ownCards.stockTop}
               count={ownCards.stockCount}
               touch={touch}
-              isPlayable={isMyTurn && active === null && !hint && isStockPlayable(view)}
               isWrong={problem?.place === "stock"}
               isHinted={isHintedCard({ zone: "stock" }) || isHintedPlace("stock")}
               canTuck={isDiscardTarget({ zone: "stock" })}
@@ -351,18 +351,23 @@ export function GameTable(props: GameTableProps) {
                 </button>
               </p>
             ) : (
-              <p className={`status${problem ? " is-problem" : ""}`} aria-live="polite">
-                {problem?.text ?? message ?? (
+              // Every text has an element of its own: React cannot remove a bare text that a
+              // translator has replaced.
+              <div className={`status${problem ? " is-problem" : ""}`} aria-live="polite">
+                {problem ? (
+                  <p key={problem.id}>{problem.text}</p>
+                ) : message ? (
+                  <p>{message}</p>
+                ) : (
                   <StatusText
                     view={view}
                     seats={seats}
                     events={events}
                     isMyTurn={isMyTurn}
-                    hasSelection={active !== null}
                     endsAt={endsAt}
                   />
                 )}
-              </p>
+              </div>
             )}
             <ReactionBubble reaction={reactionOf(own.player)} />
           </div>
@@ -377,16 +382,9 @@ export function GameTable(props: GameTableProps) {
         </section>
       )}
       {!own && (
-        <p className="status status-watching" aria-live="polite">
-          <StatusText
-            view={view}
-            seats={seats}
-            events={events}
-            isMyTurn={false}
-            hasSelection={false}
-            endsAt={endsAt}
-          />
-        </p>
+        <div className="status status-watching" aria-live="polite">
+          <StatusText view={view} seats={seats} events={events} isMyTurn={false} endsAt={endsAt} />
+        </div>
       )}
     </div>
   );
@@ -403,11 +401,14 @@ interface StatusTextProps {
   seats: readonly SeatInfo[];
   events: readonly TableEvent[];
   isMyTurn: boolean;
-  hasSelection: boolean;
   endsAt: number | null;
 }
 
-function StatusText({ view, seats, events, isMyTurn, hasSelection, endsAt }: StatusTextProps) {
+/** What happens to all stockpiles or to the deck cannot be read from the flying cards. */
+const SHOWN_EVENTS: readonly GameEvent["type"][] = ["borrow", "recycle"];
+
+/** Says only what the table does not show. The moves of the others are there for screen readers. */
+function StatusText({ view, seats, events, isMyTurn, endsAt }: StatusTextProps) {
   const t = useTexts();
   const seconds = useSecondsLeft(endsAt);
   const isCounting = seconds !== null && seconds > 0 && seconds <= KING;
@@ -416,20 +417,23 @@ function StatusText({ view, seats, events, isMyTurn, hasSelection, endsAt }: Sta
   }, [isMyTurn, isCounting, seconds]);
 
   if (isMyTurn) {
-    if (isCounting) return <strong className="count">{t.countWord(seconds)}</strong>;
+    if (isCounting) return <p className="count">{t.countWord(seconds)}</p>;
     const open = view.builds.find(hasOpenJoker);
-    if (open) return t.game.coverJoker(nextRank(open));
-    if (hasSelection) return t.game.withSelection;
-    if (view.own?.hand.length === 0) return t.game.yourTurn;
-    return t.game.yourTurnLong;
+    if (open) return <p key="joker">{t.game.coverJoker(nextRank(open))}</p>;
+    return <p key="turn">{t.game.yourTurn}</p>;
   }
   const nameOf = (player: number) =>
     player === view.own?.player ? null : (seats[player]?.name ?? t.game.somebody);
   const deal = events.findLastIndex(({ event }) => event.type === "deal");
   const last = events
     .slice(deal + 1)
-    .map(({ event }) => eventText(t, event, nameOf))
-    .filter((text) => text !== null)
+    .map(({ event }) => ({ type: event.type, text: eventText(t, event, nameOf) }))
+    .filter(({ text }) => text !== null)
     .at(-1);
-  return last ?? t.game.starts(nameOf(view.turn));
+  const isShown = last !== undefined && SHOWN_EVENTS.includes(last.type);
+  return (
+    <p className={isShown ? undefined : "visually-hidden"}>
+      {last?.text ?? t.game.starts(nameOf(view.turn))}
+    </p>
+  );
 }

@@ -7,9 +7,13 @@ interface Place {
   width: number;
 }
 
-const FLIGHT_MS = 300;
-const DRAW_DELAY_MS = 55;
-const EASING = "cubic-bezier(.2,.75,.3,1)";
+const DRAW_DELAY_MS = 70;
+/** Starts softly and settles slowly, like a card that is laid down. */
+export const EASING = "cubic-bezier(.3,.1,.15,1)";
+
+export function wantsLessMotion(): boolean {
+  return matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 /** Position inside the table without any running animation or drag. */
 function placeOf(element: HTMLElement, root: HTMLElement): Place {
@@ -50,16 +54,31 @@ function glide(element: HTMLElement, from: Place, to: Place, delay: number): voi
   const dy = from.y - to.y;
   if (Math.abs(dx) < 2 && Math.abs(dy) < 2) return;
   const scale = to.width > 0 ? from.width / to.width : 1;
+  const distance = Math.hypot(dx, dy);
+  // A long way takes longer, but never so long that somebody has to wait for it.
+  const timing = { duration: 280 + Math.min(distance, 700) * 0.4, delay, easing: EASING };
   element.animate(
     [{ transform: `translate(${dx}px, ${dy}px) scale(${scale})` }, { transform: "none" }],
-    { duration: FLIGHT_MS, delay, fill: "backwards", easing: EASING },
+    { ...timing, fill: "backwards" },
+  );
+  // Above the piles that it crosses on its way.
+  element.closest(".pile")?.animate({ zIndex: [5, 5] }, timing);
+  if (distance < to.width * 1.5) return;
+  const tilt = Math.max(-7, Math.min(7, -dx / 30));
+  element.animate(
+    [
+      { rotate: "0deg", translate: "0 0" },
+      { rotate: `${tilt}deg`, translate: `0 ${-Math.min(26, distance * 0.07)}px`, offset: 0.35 },
+      { rotate: "0deg", translate: "0 0" },
+    ],
+    timing,
   );
 }
 
 function turnOver(element: HTMLElement): void {
   element.animate([{ transform: "rotateY(90deg)" }, { transform: "none" }], {
-    duration: 220,
-    delay: 120,
+    duration: 280,
+    delay: 160,
     fill: "backwards",
     easing: "ease-out",
   });
@@ -81,7 +100,7 @@ export function useFlights(
     const before = places.current;
     const after = measure(root);
     places.current = after;
-    if (before.size === 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (before.size === 0 || wantsLessMotion()) return;
     const origins = originsOf(newEvents);
     let drawn = 0;
     for (const element of root.querySelectorAll<HTMLElement>("[data-card]")) {

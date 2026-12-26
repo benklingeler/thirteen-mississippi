@@ -55,7 +55,6 @@ export const en = {
     guest: "Guest",
     you: "You",
     about: (topic: string) => `About: ${topic}`,
-    left: "left",
   },
 
   crash: {
@@ -195,7 +194,7 @@ export const en = {
     leave: "Leave the table",
     coachOn: "Switch the coach on",
     coachOff: "Switch the coach off",
-    lost: "Connection lost. Trying again.",
+    lost: "Reconnecting",
     autopilot: "The table is playing for you.",
     resume: "Take over again",
     notices: {
@@ -239,14 +238,10 @@ export const en = {
       `Shared pile ${pile}: ${shown}, needs ${rankName(needed)}`,
     empty: "empty",
     jokerAs: (rank: number) => `joker as ${rankName(rank)}`,
-    next: (rank: number) => `Next ${rankLabel(rank)}`,
     sidePile: (pile: number, contents: string) => `Your side pile ${pile}: ${contents}`,
     sideContents: (count: number, rank: number) =>
       `${plural(count, "card", "cards")}, top ${rankName(rank)}`,
-    cards: (count: number) => plural(count, "card", "cards"),
     endTurn: "End turn",
-    /** On a free side pile, where there is room for one or two short words. */
-    endHere: "End turn",
     stockpile: (count: number, rank: number | null) =>
       `Your stockpile: ${count} left${rank === null ? "" : `, top ${rankName(rank)}`}`,
     tuck: "Tuck under",
@@ -256,15 +251,12 @@ export const en = {
     away: "away",
     autopilot: "autopilot",
     sidePiles: "Side piles",
-    ofRank: (count: number, rank: number) => `${count} of rank ${rankName(rank)}`,
     onlyHand: "Only a hand card can end your turn.",
     chooseFirst: "Choose a card first.",
     stockWarning: "Your stockpile card can still be played.",
     keepPlaying: "Keep playing",
     coverJoker: (rank: number) => `Cover your joker with ${aRank(rank)} to go on.`,
-    withSelection: "Play it on a shared pile, or end your turn with it below.",
-    yourTurn: "Your turn.",
-    yourTurnLong: "Your turn. Play what fits, then put one hand card aside to end it.",
+    yourTurn: "Your turn",
     somebody: "Somebody",
     starts: (name: string | null) => (name === null ? "You start." : `${name} starts.`),
     problems: (problem: PlayProblem, card: number | null, needed: number, pile: number) => {

@@ -1,11 +1,13 @@
+import type { CSSProperties } from "react";
 import { rankOf } from "../../shared/cards.ts";
 import { top } from "../../shared/engine.ts";
 import type { Avatar as AvatarName, Reaction } from "../../shared/protocol.ts";
 import type { PlayerView } from "../../shared/view.ts";
 import { Avatar } from "../art/avatar.tsx";
 import { useTexts } from "../i18n/index.ts";
-import { Card } from "../ui/card.tsx";
+import { Card, CardPlace } from "../ui/card.tsx";
 import { ReactionBubble } from "../ui/reactions.tsx";
+import { depth } from "./piles.tsx";
 import { TurnWheel } from "./turn-wheel.tsx";
 
 /** How a player is shown: the table knows only numbers. */
@@ -25,29 +27,55 @@ interface OpponentProps {
   reaction: Reaction | null;
 }
 
+/** The hand from behind: how many cards, but not which. Played cards fly from here. */
+function HeldCards({ player, count }: { player: number; count: number }) {
+  return (
+    <span className="held" data-anchor={`hand-${player}`} aria-hidden="true">
+      {Array.from({ length: count }, (_, index) => (
+        <span
+          // biome-ignore lint/suspicious/noArrayIndexKey: nobody can tell these cards apart
+          key={index}
+          className="held-card"
+          style={{ "--place": index, "--turn": index - (count - 1) / 2 } as CSSProperties}
+        />
+      ))}
+    </span>
+  );
+}
+
 export function Opponent({ player, seat, cards, isTurn, endsAt, reaction }: OpponentProps) {
   const t = useTexts();
   const state = !seat.connected ? t.game.away : seat.autopilot ? t.game.autopilot : null;
   return (
     <article className={`opponent${isTurn ? " is-turn" : ""}`} aria-label={seat.name}>
-      <header data-anchor={`hand-${player}`}>
+      <header>
         <Avatar name={seat.avatar} />
         <span className="opponent-name">
           <strong title={seat.name}>{seat.name}</strong>
-          <small>{state ?? t.game.inHand(cards.handCount)}</small>
+          <span className="opponent-held">
+            <HeldCards player={player} count={cards.handCount} />
+            {state && <small>{state}</small>}
+          </span>
+          <span className="visually-hidden">{t.game.inHand(cards.handCount)}</span>
         </span>
         {isTurn && <TurnWheel endsAt={endsAt} />}
         <ReactionBubble reaction={reaction} />
       </header>
       <div className="opponent-cards">
-        <span className="opponent-stock">
+        <span className="opponent-stock stack" style={depth(cards.stockCount)}>
           {cards.stockTop === null ? (
-            <span className="card card-small card-place" />
+            <CardPlace small />
           ) : (
             <Card key={cards.stockTop} card={cards.stockTop} small />
           )}
-          <span>
-            <b>{cards.stockCount}</b> {t.common.left}
+          {cards.stockCount > 0 && (
+            <span className="chip" aria-hidden="true">
+              {cards.stockCount}
+            </span>
+          )}
+          <span className="visually-hidden">
+            {cards.stockTop !== null && `${t.rankName(rankOf(cards.stockTop))}, `}
+            {t.result.left(cards.stockCount)}
           </span>
         </span>
         <ul className="opponent-aux" aria-label={t.game.sidePiles}>
@@ -55,18 +83,15 @@ export function Opponent({ player, seat, cards, isTurn, endsAt, reaction }: Oppo
             const card = top(pile);
             return (
               // biome-ignore lint/suspicious/noArrayIndexKey: a side pile is its place
-              <li key={index}>
+              <li key={index} className="stack" style={depth(pile.length)}>
                 {card === null ? (
-                  <span className="card card-small card-place" />
+                  <CardPlace small />
                 ) : (
                   <>
                     <Card key={card} card={card} small />
                     <span className="visually-hidden">
-                      {t.game.ofRank(pile.length, rankOf(card))}
+                      {t.game.sideContents(pile.length, rankOf(card))}
                     </span>
-                    {pile.length > 1 && (
-                      <i title={t.game.sideContents(pile.length, rankOf(card))}>{pile.length}</i>
-                    )}
                   </>
                 )}
               </li>

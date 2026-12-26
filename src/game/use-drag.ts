@@ -1,4 +1,5 @@
 import { type PointerEvent as ReactPointerEvent, useCallback, useRef } from "react";
+import { EASING, wantsLessMotion } from "./flights.ts";
 
 interface DragHandlers<T> {
   onStart: (source: T) => void;
@@ -27,6 +28,14 @@ export function useDrag<T>({ onStart, onDrop }: DragHandlers<T>) {
       const release = () => {
         element.classList.remove("is-dragged");
         element.style.translate = "";
+        if (!isDragging || wantsLessMotion()) return;
+        element.animate(
+          [
+            { translate: `${dx}px ${dy}px`, rotate: "3deg" },
+            { translate: "0 0", rotate: "0deg" },
+          ],
+          { duration: 260, easing: EASING },
+        );
       };
       const stop = () => {
         window.removeEventListener("pointermove", move);

@@ -11,11 +11,23 @@
   background: var(--card);
   color: var(--card-ink);
   border: 1px solid var(--card-edge);
-  font-family: var(--display);
+  /* Drawn for people who read badly: no letter looks like another one. */
+  font-family: var(--body);
+  font-weight: 800;
   line-height: 1;
   user-select: none;
   -webkit-user-select: none;
   transform-origin: top left;
+}
+
+.print::before {
+  content: attr(data-text);
+}
+
+@supports (content: "A" / "") {
+  .print::before {
+    content: attr(data-text) / "";
+  }
 }
 
 .card-red {
@@ -40,14 +52,12 @@
 }
 
 .card-rank {
-  font-size: calc(var(--cw) * 0.5);
-  letter-spacing: -0.03em;
+  font-size: calc(var(--cw) * 0.54);
+  line-height: 0.9;
 }
 
 .card-rank.is-wide {
-  font-size: calc(var(--cw) * 0.44);
-  line-height: calc(var(--cw) * 0.5);
-  letter-spacing: -0.09em;
+  letter-spacing: -0.08em;
 }
 
 .card-suit {
@@ -91,13 +101,13 @@
   }
 
   .card-rank {
-    font-size: calc(var(--cw) * 0.23);
+    font-size: calc(var(--cw) * 0.25);
   }
 
   .card-rank.is-wide {
-    font-size: calc(var(--cw) * 0.17);
-    line-height: calc(var(--cw) * 0.23);
-    letter-spacing: -0.12em;
+    font-size: calc(var(--cw) * 0.21);
+    line-height: calc(var(--cw) * 0.225);
+    letter-spacing: -0.1em;
   }
 
   .card-suit {
@@ -192,12 +202,7 @@
 }
 
 .card-small .card-rank {
-  font-size: calc(var(--cw) * 0.6);
-}
-
-.card-small .card-rank.is-wide {
-  font-size: calc(var(--cw) * 0.54);
-  line-height: calc(var(--cw) * 0.6);
+  font-size: calc(var(--cw) * 0.68);
 }
 
 .card-small .card-suit {
