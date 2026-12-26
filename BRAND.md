@@ -49,6 +49,10 @@ Yellow belongs to the river and to the best move. Do not use it for decoration. 
 
 Court cards, animals and reactions are flat, with dark round lines in `#14312c` and few colors. No system emoji. Movement shows where a card goes, and it stops for people who ask their device for less motion.
 
+## Icons
+
+Buttons use [Solar](https://icon-sets.iconify.design/solar/) in the style Bold Duotone: two tones of the color of the text. The shapes are in `src/art/icon.tsx`. Take a new one from the same style, and pick one whose strong tone is large enough to see at 26 pixels.
+
 ## Words
 
 Short and friendly, in the second person, without jargon. A message says what happened and what to do next: "You opened many tables just now. Wait a minute and try again."

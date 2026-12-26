@@ -74,4 +74,4 @@ Problems and ideas go into the [issues](https://github.com/benklingeler/thirteen
 
 ## License
 
-Thirteen Mississippi is under the [MIT License](LICENSE). The fonts [Gasoek One](https://github.com/JAMO-TYPEFACE/Gasoek) and [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) are under the SIL Open Font License. So is `src/fonts`, which adds the Turkish letters that Gasoek One lacks.
+Thirteen Mississippi is under the [MIT License](LICENSE). The fonts [Gasoek One](https://github.com/JAMO-TYPEFACE/Gasoek) and [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) are under the SIL Open Font License. So is `src/fonts`, which adds the Turkish letters that Gasoek One lacks. The icons in `src/art/icon.tsx` are [Solar](https://icon-sets.iconify.design/solar/) by 480 Design under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), slightly changed.
