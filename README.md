@@ -7,7 +7,7 @@
 
 A card game for 2 to 4 players in the browser, on computers and phones. Everybody counts the shared piles up from Ace to King, and the first to play their whole stockpile wins.
 
-[Play it here](https://thirteen-mississippi.benklingeler.workers.dev). There is nothing to install and no account to create. It speaks English and German.
+[Play it here](https://thirteen-mississippi.benklingeler.workers.dev). There is nothing to install and no account to create. It speaks English, German and Turkish.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/table-dark.png">
@@ -82,4 +82,4 @@ Problems and ideas go into the [issues](https://github.com/benklingeler/thirteen
 
 ## License
 
-Thirteen Mississippi is under the [MIT License](LICENSE). The fonts [Gasoek One](https://github.com/JAMO-TYPEFACE/Gasoek) and [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) are under the SIL Open Font License.
+Thirteen Mississippi is under the [MIT License](LICENSE). The fonts [Gasoek One](https://github.com/JAMO-TYPEFACE/Gasoek) and [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) are under the SIL Open Font License. So is `src/fonts`, which adds the Turkish letters that Gasoek One lacks.

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import type { BotLevel } from "../../shared/bot.ts";
 import { AVATARS, type Profile } from "../../shared/protocol.ts";
 
-export const LANGUAGES = ["en", "de"] as const;
+export const LANGUAGES = ["en", "de", "tr"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 /** How somebody played alone the last time. */

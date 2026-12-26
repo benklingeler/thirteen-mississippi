@@ -8,6 +8,7 @@ import { ProfileForm } from "./profile-form.tsx";
 const LANGUAGE_NAMES: { value: Language; label: string }[] = [
   { value: "en", label: "English" },
   { value: "de", label: "Deutsch" },
+  { value: "tr", label: "Türkçe" },
 ];
 const THEMES: Preferences["theme"][] = ["system", "light", "dark"];
 
