@@ -4,5 +4,5 @@
     "lib": ["ESNext"],
     "types": ["@cloudflare/vitest-plugin/types"]
   },
-  "include": ["worker", "shared", "test", "worker-configuration.d.ts"]
+  "include": ["worker", "shared", "test", "cloudflare.config.ts", ".cloudflare/types"]
 }

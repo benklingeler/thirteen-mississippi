@@ -6,7 +6,7 @@ export default defineConfig({
     projects: [
       { test: { name: "rules", include: ["test/rules/**/*.test.ts"] } },
       {
-        plugins: [cloudflareTest({ wrangler: { configPath: "./wrangler.jsonc" } })],
+        plugins: [cloudflareTest({ config: true })],
         test: { name: "worker", include: ["test/worker/**/*.test.ts"] },
       },
     ],

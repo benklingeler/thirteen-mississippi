@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
-    "includes": ["**", "!**/dist", "!**/.wrangler", "!**/worker-configuration.d.ts", "!**/*.svg"]
+    "includes": ["**", "!**/dist", "!**/.cloudflare", "!**/*.svg"]
   },
   "formatter": {
     "indentStyle": "space",
@@ -14,6 +14,7 @@
       "style": {
         "useImportType": "error",
         "noNonNullAssertion": "error",
+        "noDescendingSpecificity": "off",
         "useFilenamingConvention": {
           "level": "error",
           "options": { "filenameCases": ["kebab-case"] }
