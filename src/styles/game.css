@@ -101,15 +101,19 @@
   /* By night the ink is as dark as the table, so the chip is lighter than both. */
   background: light-dark(#14312c, #2b6049);
   color: #fff;
-  font-size: clamp(0.8125rem, calc(var(--cw) * 0.2), 1.125rem);
-  font-weight: 700;
-  line-height: 1.3;
+  font-size: clamp(1rem, calc(var(--cw) * 0.3), 1.5rem);
+  font-weight: 800;
+  line-height: 1.15;
   white-space: nowrap;
 }
 
 .chip .icon {
-  width: 1.1em;
-  height: 1.1em;
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.chip-words {
+  font-size: clamp(0.875rem, calc(var(--cw) * 0.2), 1.125rem);
 }
 
 /* Larger to the finger than to the eye. */
@@ -126,8 +130,8 @@
 
 /* On a small card it hangs lower, so that the suit stays free. */
 .opponent-stock .chip {
-  translate: -50% -22%;
-  font-size: 0.8125rem;
+  translate: -50% -18%;
+  font-size: clamp(0.9375rem, calc(var(--cw) * 0.36), 1.125rem);
 }
 
 .opponent .card-place {
@@ -686,7 +690,7 @@
     flex-direction: column;
     align-items: flex-start;
     justify-content: flex-start;
-    gap: 1.125rem;
+    gap: 1.375rem;
   }
 
   .game[data-players="4"] .opponent-aux {

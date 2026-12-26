@@ -52,7 +52,7 @@
 }
 
 .card-rank {
-  font-size: calc(var(--cw) * 0.54);
+  font-size: calc(var(--cw) * 0.6);
   line-height: 0.9;
 }
 
@@ -90,28 +90,28 @@
 
 @container (min-width: 78px) {
   .card-corner {
-    left: 3%;
-    top: 4%;
-    min-width: 17%;
+    left: 2%;
+    top: 3%;
+    min-width: 21%;
   }
 
   .card-corner-low {
     display: grid;
-    inset: auto 3% 4% auto;
+    inset: auto 2% 3% auto;
   }
 
   .card-rank {
-    font-size: calc(var(--cw) * 0.25);
+    font-size: calc(var(--cw) * 0.31);
   }
 
   .card-rank.is-wide {
-    font-size: calc(var(--cw) * 0.21);
-    line-height: calc(var(--cw) * 0.225);
-    letter-spacing: -0.1em;
+    font-size: calc(var(--cw) * 0.26);
+    line-height: calc(var(--cw) * 0.279);
+    letter-spacing: -0.12em;
   }
 
   .card-suit {
-    width: calc(var(--cw) * 0.14);
+    width: calc(var(--cw) * 0.17);
   }
 
   .card-picture {
@@ -197,16 +197,20 @@
 }
 
 .card-small .card-corner {
-  inset: 6% 0 auto;
-  gap: calc(var(--cw) * 0.08);
+  inset: 4% 0 auto;
+  gap: calc(var(--cw) * 0.04);
 }
 
 .card-small .card-rank {
-  font-size: calc(var(--cw) * 0.68);
+  font-size: calc(var(--cw) * 0.78);
+}
+
+.card-small .card-rank.is-wide {
+  font-size: calc(var(--cw) * 0.72);
 }
 
 .card-small .card-suit {
-  width: calc(var(--cw) * 0.44);
+  width: calc(var(--cw) * 0.4);
 }
 
 .card-small .card-jester {

@@ -18,9 +18,10 @@ export function Suit({ suit, className }: { suit: number; className?: string }) 
   );
 }
 
-const LEFT = 35;
+/* The pips keep clear of the large numbers in the corners. */
+const COLUMN = 11;
+const COLUMN_OF_TEN = 8.5;
 const MIDDLE = 50;
-const RIGHT = 65;
 const TOP = 25;
 const HEIGHT = 90;
 
@@ -40,16 +41,18 @@ const LAYOUTS: Record<number, { outer: number[]; middle: number[] }> = {
 /** As many suits as the card counts, laid out like on every deck. */
 export function Pips({ rank, suit }: { rank: number; suit: number }) {
   const layout = LAYOUTS[rank];
+  const isTen = rank === 10;
+  const column = isTen ? COLUMN_OF_TEN : COLUMN;
   const places = layout
     ? [
         ...layout.outer.flatMap((row) => [
-          { x: LEFT, row },
-          { x: RIGHT, row },
+          { x: MIDDLE - column, row },
+          { x: MIDDLE + column, row },
         ]),
         ...layout.middle.map((row) => ({ x: MIDDLE, row })),
       ]
     : [{ x: MIDDLE, row: 0.5 }];
-  const size = layout ? 0.74 : 2;
+  const size = !layout ? 2 : isTen ? 0.6 : 0.7;
   return (
     <svg viewBox="0 0 100 140" className="card-picture" fill="currentColor" aria-hidden="true">
       {places.map(({ x, row }) => (

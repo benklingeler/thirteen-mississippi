@@ -162,7 +162,7 @@ export function Stockpile(props: StockpileProps) {
         {topCard === null ? <CardPlace /> : <Card key={topCard} card={topCard} />}
       </button>
       {canTuck ? (
-        <button type="button" className="chip chip-button" onClick={props.onTuck}>
+        <button type="button" className="chip chip-button chip-words" onClick={props.onTuck}>
           {t.game.tuck}
         </button>
       ) : onInspect ? (

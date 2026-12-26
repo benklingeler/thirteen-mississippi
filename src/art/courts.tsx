@@ -122,7 +122,7 @@ export function Court({ rank, suit }: { rank: number; suit: number }) {
       <svg viewBox="21 10 58 60.500" className="card-figure" aria-hidden="true">
         <Figure main={main} />
       </svg>
-      <svg viewBox="-3.500 -4.900 107 149.800" className="card-picture" aria-hidden="true">
+      <svg viewBox="-11 -15.400 122 170.800" className="card-picture" aria-hidden="true">
         <Figure main={main} />
         <g transform="rotate(180 50 70)">
           <Figure main={main} />
