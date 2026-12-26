@@ -15,6 +15,22 @@
   animation: open 0.18s cubic-bezier(0.2, 0.75, 0.3, 1);
 }
 
+/* On a phone it is almost as wide as the window, so it hangs from the bar and not from its button. */
+@media (max-width: 640px) {
+  .top-bar {
+    position: relative;
+  }
+
+  .react-anchor {
+    position: static;
+  }
+
+  .reaction-picker {
+    top: calc(100% - 0.125rem);
+    right: 0.75rem;
+  }
+}
+
 .reaction-picker button {
   display: grid;
   place-items: center;
