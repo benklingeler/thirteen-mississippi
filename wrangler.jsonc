@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "thirteen-mississippi",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "TABLES", "class_name": "Table" },
+      { "name": "MATCHMAKER", "class_name": "Matchmaker" }
+    ]
+  },
+  "exports": {
+    "Table": { "type": "durable-object", "storage": "sqlite" },
+    "Matchmaker": { "type": "durable-object", "storage": "sqlite" }
+  },
+  // Per address: stops scripts from opening tables or guessing codes. Workers of one account
+  // that use the same namespace_id share a counter, so these numbers have to be our own.
+  "ratelimits": [
+    { "name": "CREATE_LIMIT", "namespace_id": "1301", "simple": { "limit": 10, "period": 60 } },
+    { "name": "CONNECT_LIMIT", "namespace_id": "1302", "simple": { "limit": 40, "period": 60 } }
+  ],
+  "observability": { "enabled": true }
+}
