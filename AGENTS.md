@@ -37,6 +37,9 @@ A card game for 2 to 4 players in the browser: a React app and a Cloudflare Work
 - `Table` stores its state as one value and may find one written by the version before. A new field needs a default for tables that are already open.
 - A closing socket throws on `send`. Send through `deliver` in `worker/table.ts`, or the other players miss the message.
 - Nothing runs between messages. Whatever has to happen later needs an entry in `nextDeadline` in `worker/table.ts`, which sets the alarm.
+- A page changes through `morph` in `src/state/motion.ts`. Each `view-transition-name` in `src/styles/motion.css` may be on the page only once, or the browser skips the movement.
+- `src/game/flights.ts` finds cards by `data-card` and piles by `data-anchor`. A pile without an anchor gets its cards without a flight.
+- A new movement needs a look with reduced motion too: `src/styles/base.css` ends every animation there at once, so a notice that fades by itself would never be seen.
 - Translators in browsers replace letters and break React. Keep `translate="no"` in `index.html`, and let the style sheet draw the letters on the cards.
 - `Gasoek One` has no ğ, ş and İ. `scripts/turkish-letters.py` builds them.
 
