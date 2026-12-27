@@ -1,28 +1,31 @@
 #!/bin/sh
 # Prepares a release on a branch of its own: next version, changelog, package.json. Publishes nothing.
-# Run it with "pnpm release", which finds git-cliff in node_modules.
 set -eu
 cd "$(dirname "$0")/.."
+
+git_cliff() { node_modules/.bin/git-cliff --offline "$@" 2>/dev/null; }
+
+git_cliff --version >/dev/null || { echo "git-cliff does not start, run: scripts/setup.sh" >&2; exit 1; }
 
 [ -z "$(git status --porcelain)" ] || { echo "Commit or stash your changes first." >&2; exit 1; }
 git fetch --quiet --tags 2>/dev/null || echo "Could not fetch tags, using the local ones." >&2
 
-if [ "$(git-cliff --offline --unreleased --strip all 2>/dev/null | grep -c '^- ')" -eq 0 ]; then
+if [ "$(git_cliff --unreleased --strip all | grep -c '^- ')" -eq 0 ]; then
   echo "Nothing to release: no feat, fix, perf, revert or breaking change since the last tag."
   exit 0
 fi
 
-tag=$(git-cliff --offline --bumped-version 2>/dev/null)
+tag=$(git_cliff --bumped-version)
 version=${tag#v}
 echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "Not a version with three numbers: $tag" >&2; exit 1; }
 
 git switch --quiet --create "release/v$version"
 if [ -f CHANGELOG.md ]; then
-  git-cliff --offline --unreleased --tag "v$version" --prepend CHANGELOG.md 2>/dev/null
+  git_cliff --unreleased --tag "v$version" --prepend CHANGELOG.md
 else
-  git-cliff --offline --tag "v$version" --output CHANGELOG.md 2>/dev/null
+  git_cliff --tag "v$version" --output CHANGELOG.md
 fi
-npm pkg set version="$version"
+deno eval 'const [version] = Deno.args; const manifest = JSON.parse(Deno.readTextFileSync("package.json")); Deno.writeTextFileSync("package.json", JSON.stringify({ ...manifest, version }, null, 2) + "\n");' "$version"
 git add CHANGELOG.md package.json
 git commit --quiet -m "chore(release): v$version"
 

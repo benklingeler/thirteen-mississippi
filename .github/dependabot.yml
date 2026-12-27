@@ -12,7 +12,7 @@ updates:
       actions:
         patterns: ["*"]
 
-  - package-ecosystem: npm
+  - package-ecosystem: deno
     directory: /
     schedule:
       interval: weekly

@@ -49,13 +49,13 @@ The host of a private table can change these before the game:
 
 ## Run it yourself
 
-You need Node 22.19 or later and [pnpm](https://pnpm.io).
+You need [Deno](https://deno.com) 2.9 or later.
 
 ```bash
 git clone https://github.com/benklingeler/thirteen-mississippi.git
 cd thirteen-mississippi
 scripts/setup.sh
-pnpm dev
+deno task dev
 ```
 
 A private window is a second player, so you can try a table with yourself.

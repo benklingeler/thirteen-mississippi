@@ -1,12 +1,12 @@
-// Fails if a document names a file or a pnpm script that no longer exists.
+// Fails if a document names a file or a Deno task that no longer exists.
 import { existsSync, globSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 process.chdir(join(dirname(fileURLToPath(import.meta.url)), ".."));
 
-const { scripts } = JSON.parse(readFileSync("package.json", "utf8"));
-const PNPM_COMMANDS = ["add", "exec", "install", "outdated", "setup", "update"];
+const { tasks } = JSON.parse(readFileSync("deno.json", "utf8"));
 // Releases keep the names that were true at the time.
 const documents = globSync(["*.md", "docs/**/*.md", ".github/**/*.md"]).filter(
   (name) => name !== "CHANGELOG.md",
@@ -27,10 +27,10 @@ const problems = documents.flatMap((name) => {
     .map(([, path]) => path)
     .filter((path) => existsSync(path.split("/")[0]) && !existsSync(path));
   const code = text.match(/```.*?```|`[^`\n]+`/gs) ?? [];
-  const commands = [...code.join("\n").matchAll(/\bpnpm (?:run )?([a-z][\w:-]*)/g)]
+  const commands = [...code.join("\n").matchAll(/\bdeno task ([a-z][\w:-]*)/g)]
     .map(([, command]) => command)
-    .filter((command) => !(command in scripts) && !PNPM_COMMANDS.includes(command))
-    .map((command) => `pnpm ${command}`);
+    .filter((command) => !(command in tasks))
+    .map((command) => `deno task ${command}`);
   return [...links, ...paths, ...commands].map((gone) => `${name}: ${gone}`);
 });
 
