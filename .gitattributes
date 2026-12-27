@@ -3,5 +3,5 @@
 *.woff2 binary
 
 # Folded in pull requests
-pnpm-lock.yaml linguist-generated
+deno.lock linguist-generated
 CHANGELOG.md linguist-generated

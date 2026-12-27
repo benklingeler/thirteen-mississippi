@@ -9,9 +9,9 @@ personal_data: true # names, chat and addresses, see DATA.md
 
 commands:
   setup: scripts/setup.sh
-  dev: pnpm dev
-  test: pnpm test
-  check: pnpm check
+  dev: deno task dev
+  test: deno task test
+  check: deno task check
 
 # Only for tools that the audit does not find by itself: item and tool.
 tools: {}
@@ -21,7 +21,7 @@ relevant:
   decisions: false # tables live for hours, so storage and host can change without a move of data
   brand: true
   skills: false
-  drift-check: true # scripts/check-docs.mjs, run by pnpm check
+  drift-check: true # scripts/check-docs.mjs, run by deno task check
   upgrade-notes: false # nobody installs or calls it
   runtime-version: true # GET /api/health
   toolchain: true
@@ -35,4 +35,4 @@ relevant:
 # Item and reason.
 exceptions:
   env-example: No variables and no secrets. All settings are in cloudflare.config.ts
-  provenance: No release files. The game is deployed with pnpm run deploy
+  provenance: No release files. The game is deployed with deno task deploy

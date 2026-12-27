@@ -1,10 +1,10 @@
 #!/bin/sh
 # Creates tag and release on GitHub for the version in package.json, once CHANGELOG.md has a part for it.
-# Does nothing if the tag exists. Runs on the main branch in CI and needs gh and GH_TOKEN.
+# Does nothing if the tag exists. Runs on the main branch in CI and needs gh, jq and GH_TOKEN.
 set -eu
 cd "$(dirname "$0")/.."
 
-version=$(node -p 'require("./package.json").version')
+version=$(jq -r .version package.json)
 tag=v$version
 echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "Not a version with three numbers: $version" >&2; exit 1; }
 
@@ -14,7 +14,7 @@ existing=$(git ls-remote --tags origin "refs/tags/$tag")
 
 notes=$(mktemp)
 awk -v v="$version" '/^## /{ on = ($2 == v); next } on' CHANGELOG.md > "$notes"
-[ -s "$notes" ] || { echo "CHANGELOG.md has no part for $version. Run pnpm release first." >&2; exit 1; }
+[ -s "$notes" ] || { echo "CHANGELOG.md has no part for $version. Run deno task release first." >&2; exit 1; }
 
 gh release create "$tag" --target "$(git rev-parse HEAD)" --title "$tag" --notes-file "$notes"
 echo "Published $tag"

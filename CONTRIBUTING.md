@@ -4,11 +4,11 @@ Bug reports, ideas and pull requests are welcome. For a larger change, open an [
 
 ## Start
 
-You need Node 22.19 or later, [pnpm](https://pnpm.io) and [Gitleaks](https://github.com/gitleaks/gitleaks).
+You need [Deno](https://deno.com) 2.9 or later and [Gitleaks](https://github.com/gitleaks/gitleaks).
 
 ```bash
 scripts/setup.sh
-pnpm dev
+deno task dev
 ```
 
 The setup installs the packages and turns on two Git hooks. One checks the commit message, the other uses Gitleaks to look for keys and tokens in what you commit.
@@ -16,10 +16,10 @@ The setup installs the packages and turns on two Git hooks. One checks the commi
 ## Before a commit
 
 ```bash
-pnpm check
+deno task check
 ```
 
-This runs linter, document check, types, tests and build. `pnpm test` runs the tests alone, and `pnpm format` fixes the format.
+This runs linter, document check, types, tests and build. `deno task test` runs the tests alone, and `deno task format` fixes the format.
 
 [AGENTS.md](AGENTS.md) lists the folders, the rules and the traps, for people as much as for coding agents.
 

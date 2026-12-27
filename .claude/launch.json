@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "game",
-      "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["dev", "--port", "5213", "--strictPort"],
+      "runtimeExecutable": "deno",
+      "runtimeArgs": ["task", "dev", "--port", "5213", "--strictPort"],
       "port": 5213
     }
   ]

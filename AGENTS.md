@@ -4,21 +4,21 @@ A card game for 2 to 4 players in the browser: a React app and a Cloudflare Work
 
 ## Commands
 
-| Command            | Does                                                                                |
-| ------------------ | ----------------------------------------------------------------------------------- |
-| `scripts/setup.sh` | Installs the packages and turns on the Git hooks                                    |
-| `pnpm dev`         | Starts app and Worker at the address it prints. A private window is a second player |
-| `pnpm test`        | Runs all tests. One alone: `pnpm test test/rules/engine.test.ts`                    |
-| `pnpm check`       | Linter, document check, types, tests and build. Has to pass before a commit         |
-| `pnpm format`      | Fixes format and simple lint errors                                                 |
-| `pnpm release`     | Prepares a release on a branch, see [RUNBOOK.md](RUNBOOK.md)                        |
+| Command             | Does                                                                                |
+| ------------------- | ----------------------------------------------------------------------------------- |
+| `scripts/setup.sh`  | Installs the packages and turns on the Git hooks                                    |
+| `deno task dev`     | Starts app and Worker at the address it prints. A private window is a second player |
+| `deno task test`    | Runs all tests. One alone: `deno task test test/rules/engine.test.ts`               |
+| `deno task check`   | Linter, document check, types, tests and build. Has to pass before a commit         |
+| `deno task format`  | Fixes format and simple lint errors                                                 |
+| `deno task release` | Prepares a release on a branch, see [RUNBOOK.md](RUNBOOK.md)                        |
 
 ## Structure
 
 - `shared`: rules, bots and the messages between browser and server. Pure functions without browser or Worker APIs, because both sides and the training mode use them.
 - `worker`: the server. `Table` is one Durable Object for each table, `Matchmaker` a single one that knows the open public tables.
 - `src`: the React app. All texts are in `src/i18n`, all colors in `src/styles/base.css`.
-- `test/rules` runs in Node, `test/worker` in the Workers runtime with real sockets.
+- `test/rules` runs in Deno, `test/worker` in the Workers runtime with real sockets.
 
 ## Rules
 
@@ -27,12 +27,13 @@ A card game for 2 to 4 players in the browser: a React app and a Cloudflare Work
 - A new text goes into `src/i18n/en.ts` first, which defines the type, then into `de.ts` and `tr.ts`.
 - Colors come from the variables in `src/styles/base.css`, for light and dark in one line. [BRAND.md](BRAND.md) has the rules.
 - Commits follow Conventional Commits, because changelog and version come from them.
-- Never edit by hand: released parts of `CHANGELOG.md`, the version in `package.json`, `pnpm-lock.yaml`, `src/fonts/gasoek-one-turkish.woff2` and the PNG files in `public`.
+- Never edit by hand: released parts of `CHANGELOG.md`, the version in `package.json`, `deno.lock`, `src/fonts/gasoek-one-turkish.woff2` and the PNG files in `public`.
 - A change to what is stored or logged about players also changes [DATA.md](DATA.md).
 
 ## Traps
 
-- `pnpm deploy` and `pnpm setup` are commands of pnpm itself. The deploy is `pnpm run deploy`, the setup `scripts/setup.sh`.
+- The packages are in `deno.json`, not in `package.json`, because Dependabot updates only the first one together with `deno.lock`. `package.json` holds the name and the version.
+- `vite.config.ts` imports `lightningcss` before everything else. Without that line, the build fails under Deno.
 - The Vite plugin reads `cloudflare.config.ts` and refuses a `wrangler.jsonc`. Use the `cf` tool, not Wrangler.
 - `Table` stores its state as one value and may find one written by the version before. A new field needs a default for tables that are already open.
 - A closing socket throws on `send`. Send through `deliver` in `worker/table.ts`, or the other players miss the message.
@@ -45,4 +46,4 @@ A card game for 2 to 4 players in the browser: a React app and a Cloudflare Work
 
 ## Done means
 
-`pnpm check` passes. A visible change was looked at on a phone and a computer, in both themes, and the pictures in `docs` still match. A changed command or path is changed in the documents too.
+`deno task check` passes. A visible change was looked at on a phone and a computer, in both themes, and the pictures in `docs` still match. A changed command or path is changed in the documents too.

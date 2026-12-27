@@ -1,6 +1,6 @@
 #!/bin/sh
 # Makes the app icons from public/icon.svg and the share picture from the running start page.
-# Needs rsvg-convert, bcli and "pnpm dev --port 5213".
+# Needs rsvg-convert, bcli and "deno task dev --port 5213".
 set -eu
 cd "$(dirname "$0")/.."
 
